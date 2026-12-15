@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administration | Artistes d'ici – Montérégie</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px;
+  background: #101010;
+  color: #f5f0e5;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 950px;
+  margin: 50px auto;
+}
+
+h1 {
+  color: #d4af37;
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  color: #ccc;
+  margin-bottom: 35px;
+}
+
+.panel {
+  background: #1c1c1c;
+  border: 1px solid #a88932;
+  border-radius: 10px;
+  padding: 25px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  color: #d4af37;
+}
+
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+input {
+  background: #292929;
+  border: 1px solid #777;
+  color: white;
+}
+
+button {
+  background: #d4af37;
+  color: #111;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f0cf62;
+}
+
+#message {
+  margin-top: 15px;
+  color: #f0cf62;
+}
+
+#dashboard {
+  display: none;
+}
+
+.candidature {
+  border-top: 1px solid #555;
+  padding: 18px 0;
+}
+
+.retour {
+  display: inline-block;
+  color: #d4af37;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>ARTISTES D'ICI – MONTÉRÉGIE</h1>
+<p class="subtitle">Espace d'administration</p>
+
+<section class="panel" id="connexion">
+  <h2>Accès administrateur</h2>
+  <p>Veuillez entrer votre mot de passe.</p>
+
+  <input
+    type="password"
+    id="password"
+    placeholder="Mot de passe administrateur"
+    autocomplete="current-password"
+  >
+
+  <button onclick="connecter()">Se connecter</button>
+
+  <p id="message"></p>
+</section>
+
+<section class="panel" id="dashboard">
+  <h2>Tableau de bord</h2>
+  <p>Gestion des candidatures reçues.</p>
+
+  <div id="liste">
+    Chargement des candidatures...
+  </div>
+
+  <button onclick="chargerCandidatures()">
+    Actualiser les candidatures
+  </button>
+
+  <button onclick="deconnecter()">
+    Fermer la session
+  </button>
+</section>
+
+<a class="retour" href="index.html">
+  Retour au site
+</a>
+
+</div>
+
+<script>
+async function connecter() {
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  message.textContent = "Vérification en cours...";
+
+  try {
+    const response = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ password })
+    });
+
+    if (!response.ok) {
+      message.textContent = "Mot de passe incorrect ou accès refusé.";
+      return;
+    }
+
+    document.getElementById("connexion").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+
+    await chargerCandidatures();
+
+  } catch (error) {
+    message.textContent = "Erreur de connexion au serveur.";
+  }
+}
+
+async function chargerCandidatures() {
+  const liste = document.getElementById("liste");
+  liste.textContent = "Chargement...";
+
+  try {
+    const response = await fetch("/api/admin/candidatures");
+
+    if (!response.ok) {
+      liste.textContent = "Impossible de charger les candidatures.";
+      return;
+    }
+
+    const data = await response.json();
+    liste.replaceChildren();
+
+    if (!data.length) {
+      liste.textContent = "Aucune candidature reçue.";
+      return;
+    }
+
+    data.forEach(item => {
+      const bloc = document.createElement("div");
+      bloc.className = "candidature";
+
+      const titre = document.createElement("h3");
+      titre.textContent = item.nom || "";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Discipline : " + (item.discipline || "") +
+        " | Municipalité : " + (item.municipalite || "") +
+        " | Statut : " + (item.statut || "");
+
+      bloc.append(titre, details);
+      liste.appendChild(bloc);
+    });
+
+  } catch (error) {
+    liste.textContent = "Erreur de chargement.";
+  }
+}
+
+async function deconnecter() {
+  await fetch("/api/admin/logout", {
+    method: "POST"
+  });
+
+  location.reload();
+}
+</script>
+
+</body>
+</html>
