@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr-CA">
 <head>
@@ -102,23 +103,57 @@
       margin: auto;
     }
 
-    .repertoire {
-      border: 1px solid #9a7a35;
-      border-radius: 10px;
-      padding: 45px 25px;
-      text-align: center;
-      background: #171717;
+    .section-artistes {
       margin-bottom: 55px;
     }
 
-    .repertoire h2 {
-      font-size: 25px;
+    .section-description {
+      text-align: center;
+      color: #d0ccc2;
+      margin-bottom: 30px;
     }
 
-    .repertoire p {
+    .carte-artiste {
+      background: #191919;
+      border: 1px solid #9a7a35;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .carte-artiste img {
+      width: 100%;
+      max-width: 280px;
+      height: 160px;
+      object-fit: contain;
+      border-radius: 7px;
+    }
+
+    .carte-artiste h3 {
+      color: #e5cc83;
+      margin: 15px 0 8px;
+    }
+
+    .carte-artiste p {
       color: #d0ccc2;
-      max-width: 650px;
-      margin: 12px auto;
+    }
+
+    .bouton {
+      display: inline-block;
+      background: #c9a44c;
+      color: #101010;
+      padding: 13px 27px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .bouton:hover {
+      background: #e5cc83;
     }
 
     .disciplines {
@@ -134,6 +169,17 @@
       border-radius: 8px;
       padding: 22px 15px;
       text-align: center;
+      cursor: pointer;
+      color: #f5f2e9;
+      font-family: inherit;
+      width: 100%;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .discipline:hover,
+    .discipline.active {
+      border-color: #e5cc83;
+      background: #292318;
     }
 
     .discipline h3 {
@@ -147,33 +193,35 @@
       font-size: 14px;
     }
 
+    #message-filtre {
+      display: none;
+      color: #e5cc83;
+      text-align: center;
+      padding: 25px;
+      margin-top: 20px;
+      border: 1px solid #554522;
+      border-radius: 8px;
+      background: #191919;
+    }
+
+    .retour-tous {
+      text-align: center;
+      margin-top: 25px;
+    }
+
     .appel {
       text-align: center;
       padding: 45px 20px;
       background: #191919;
       border-radius: 10px;
       border: 1px solid #554522;
+      margin-top: 55px;
     }
 
     .appel p {
       color: #d0ccc2;
       max-width: 650px;
       margin: 10px auto 25px;
-    }
-
-    .bouton {
-      display: inline-block;
-      background: #c9a44c;
-      color: #101010;
-      padding: 13px 27px;
-      border-radius: 5px;
-      text-decoration: none;
-      font-weight: bold;
-      transition: background 0.2s;
-    }
-
-    .bouton:hover {
-      background: #e5cc83;
     }
 
     footer {
@@ -248,125 +296,120 @@
       </p>
     </section>
 
-    <section style="margin-bottom:55px;">
+    <section class="section-artistes">
 
-  <h2 style="text-align:center;">
-    Les artistes de la Montérégie
-  </h2>
+      <h2 style="text-align:center;">
+        Les artistes de la Montérégie
+      </h2>
 
-  <p style="text-align:center; color:#d0ccc2; margin-bottom:30px;">
-    Découvrez les artistes approuvés et leurs créations.
-  </p>
-
-  <div id="liste-artistes">
-
-    <div style="
-      background:#171717;
-      border:1px solid #9a7a35;
-      border-radius:10px;
-      padding:35px 20px;
-      text-align:center;
-    ">
-      <h3 style="color:#e5cc83; margin-bottom:12px;">
-        Les premiers artistes seront bientôt présentés!
-      </h3>
-
-      <p style="color:#d0ccc2;">
-        Les profils seront ajoutés progressivement
-        après vérification et approbation des candidatures.
+      <p class="section-description">
+        Découvrez les artistes approuvés et leurs créations.
       </p>
-    </div>
 
- 
-     <!-- CARTE DE L'ARTISTE : LE GARS DE LA PHOTO -->
+      <div id="liste-artistes">
 
-<div class="carte-artiste" data-discipline="photographie" style="
-  background:#191919;
-  border:1px solid #9a7a35;
-  border-radius:10px;
-  padding:20px;
-  text-align:center;
-  margin:20px 0;
-">
+        <!-- PROFIL DE DANIEL DULUDE -->
 
-  <img src="logo-le-gars-de-la-photo.png"
-       alt="Le gars de la photo - Daniel Dulude"
-       style="width:100%; max-width:280px; height:160px;
-              object-fit:contain; border-radius:7px;">
+        <div class="carte-artiste"
+             data-discipline="photographie">
 
-  <h3 style="color:#e5cc83; margin:15px 0 8px;">
-    Le gars de la photo
-  </h3>
+          <img src="logo-le-gars-de-la-photo.png"
+               alt="Le gars de la photo - Daniel Dulude">
 
-  <p style="color:#d0ccc2;">
-    Photographie · Saint-Jean-sur-Richelieu
-  </p>
+          <h3>Le gars de la photo</h3>
 
-  <a href="daniel-dulude.html"
-     class="bouton"
-     style="margin-top:15px;">
-    Découvrir son univers
-  </a>
+          <p>
+            Photographie · Saint-Jean-sur-Richelieu
+          </p>
 
-</div>
-       
+          <a href="daniel-dulude.html"
+             class="bouton"
+             style="margin-top:15px;">
+            Découvrir son univers
+          </a>
 
-    </div>
-  </section>
+        </div>
 
-  <section>
-    <h2 style="text-align:center;">Les disciplines représentées</h2>
-
-    <div class="disciplines" id="filtres-disciplines">
-
-     <div class="discipline" data-filtre="photographie" role="button" tabindex="0">
-        <h3>Photographie</h3>
-        <p>L'art de capturer les instants.</p>
       </div>
 
-     <div class="discipline" data-filtre="peinture" role="button" tabindex="0">
-        <h3>Peinture et dessin</h3>
-        <p>La créativité à travers les couleurs et les formes.</p>
+      <p id="message-filtre">
+        Aucun artiste n'est encore inscrit dans cette discipline.
+      </p>
+
+      <div class="retour-tous">
+        <button type="button" class="bouton" id="voir-tous">
+          Voir tous les artistes
+        </button>
       </div>
 
-      <div class="discipline">
-        <h3>Sculpture et artisanat</h3>
-        <p>Des créations façonnées avec passion.</p>
+    </section>
+
+    <section>
+
+      <h2 style="text-align:center;">
+        Les disciplines représentées
+      </h2>
+
+      <div class="disciplines" id="filtres-disciplines">
+
+        <button type="button" class="discipline"
+                data-filtre="photographie">
+          <h3>Photographie</h3>
+          <p>L'art de capturer les instants.</p>
+        </button>
+
+        <button type="button" class="discipline"
+                data-filtre="peinture">
+          <h3>Peinture et dessin</h3>
+          <p>La créativité à travers les couleurs et les formes.</p>
+        </button>
+
+        <button type="button" class="discipline"
+                data-filtre="sculpture">
+          <h3>Sculpture et artisanat</h3>
+          <p>Des créations façonnées avec passion.</p>
+        </button>
+
+        <button type="button" class="discipline"
+                data-filtre="musique">
+          <h3>Musique</h3>
+          <p>Des artistes qui font vibrer notre région.</p>
+        </button>
+
+        <button type="button" class="discipline"
+                data-filtre="numerique">
+          <h3>Arts numériques</h3>
+          <p>La création à l'ère du numérique.</p>
+        </button>
+
+        <button type="button" class="discipline"
+                data-filtre="autres">
+          <h3>Autres disciplines</h3>
+          <p>Tous les talents ont leur place.</p>
+        </button>
+
       </div>
 
-      <div class="discipline">
-        <h3>Musique</h3>
-        <p>Des artistes qui font vibrer notre région.</p>
-      </div>
+    </section>
 
-      <div class="discipline">
-        <h3>Arts numériques</h3>
-        <p>La création à l'ère du numérique.</p>
-      </div>
+    <section class="appel">
 
-      <div class="discipline">
-        <h3>Autres disciplines</h3>
-        <p>Tous les talents ont leur place.</p>
-      </div>
+      <h2>Vous êtes artiste?</h2>
 
-    </div>
-  </section>
+      <p>
+        Amateur ou professionnel, votre talent mérite
+        d'être découvert. Inscrivez-vous gratuitement
+        et soumettez votre candidature.
+      </p>
 
-  <section class="appel" style="margin-top:55px;">
-    <h2>Vous êtes artiste?</h2>
-    <p>
-      Amateur ou professionnel, votre talent mérite
-      d'être découvert. Inscrivez-vous gratuitement
-      et soumettez votre candidature.
-    </p>
+      <a class="bouton"
+         href="https://docs.google.com/forms/d/e/1FAIpQLSfbfvB2nca5DiZRZGQWXga45a0zu1jYnPFYzLLW9WeWQBezQg/viewform"
+         target="_blank"
+         rel="noopener noreferrer">
+        Soumettre ma candidature
+      </a>
 
-    <a class="bouton"
-       href="https://docs.google.com/forms/d/e/1FAIpQLSfbfvB2nca5DiZRZGQWXga45a0zu1jYnPFYzLLW9WeWQBezQg/viewform"
-       target="_blank"
-       rel="noopener noreferrer">
-      Soumettre ma candidature
-    </a>
-  </section>
+    </section>
 
   </main>
 
@@ -380,78 +423,64 @@
 
     <br><br>
     Créé et développé par Daniel Dulude<br>
-Fondateur et responsable de la plateforme<br><br>
+    Fondateur et responsable de la plateforme
   </footer>
 
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+      const filtres = document.querySelectorAll("[data-filtre]");
+      const artistes = document.querySelectorAll(".carte-artiste");
+      const message = document.getElementById("message-filtre");
+      const boutonTous = document.getElementById("voir-tous");
 
-  const disciplines = document.querySelectorAll(".discipline");
-  const artistes = document.querySelectorAll(".carte-artiste");
-  const liste = document.getElementById("liste-artistes");
+      function afficherTous() {
+        artistes.forEach(function (artiste) {
+          artiste.style.display = "block";
+        });
 
-  const message = document.createElement("p");
-  message.textContent = "Aucun artiste n'est encore inscrit dans cette discipline.";
-  message.style.cssText = "color:#e5cc83;text-align:center;padding:25px;display:none;";
-  liste.appendChild(message);
+        message.style.display = "none";
 
-  const attente = liste.querySelector("div:not(.carte-artiste)");
-
-  function ouvrirDiscipline(nom) {
-
-    if (attente) {
-      attente.style.display = "none";
-    }
-
-    let trouve = false;
-
-    artistes.forEach(function (artiste) {
-      const correspond = artiste.dataset.discipline === nom;
-      artiste.style.display = correspond ? "block" : "none";
-
-      if (correspond) {
-        trouve = true;
+        filtres.forEach(function (filtre) {
+          filtre.classList.remove("active");
+        });
       }
+
+      filtres.forEach(function (filtre) {
+
+        filtre.addEventListener("click", function () {
+
+          const discipline = filtre.dataset.filtre;
+          let resultat = 0;
+
+          filtres.forEach(function (element) {
+            element.classList.remove("active");
+          });
+
+          filtre.classList.add("active");
+
+          artistes.forEach(function (artiste) {
+
+            if (artiste.dataset.discipline === discipline) {
+              artiste.style.display = "block";
+              resultat++;
+            } else {
+              artiste.style.display = "none";
+            }
+
+          });
+
+          message.style.display = resultat === 0 ? "block" : "none";
+
+        });
+
+      });
+
+      boutonTous.addEventListener("click", afficherTous);
+
     });
-
-    message.style.display = trouve ? "none" : "block";
-  }
-
-  disciplines.forEach(function (carre) {
-
-    carre.style.cursor = "pointer";
-
-    carre.addEventListener("click", function () {
-
-      const titre = carre.querySelector("h3").textContent.trim();
-
-      const categories = {
-        "Photographie": "photographie",
-        "Peinture et dessin": "peinture",
-        "Sculpture et artisanat": "sculpture",
-        "Musique": "musique",
-        "Arts numériques": "numerique",
-        "Autres disciplines": "autres"
-      };
-
-      ouvrirDiscipline(categories[titre]);
-    });
-
-    carre.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        carre.click();
-      }
-    });
-
-  });
-
-});
-</script>
+  </script>
 
 </body>
 </html>
-
-
 
