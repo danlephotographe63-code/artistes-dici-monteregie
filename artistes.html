@@ -426,63 +426,135 @@
     Fondateur et responsable de la plateforme
   </footer>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
+ 
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+  const liste = document.getElementById("liste-artistes");
+  const filtres = document.querySelectorAll("[data-filtre]");
+  const message = document.getElementById("message-filtre");
+  const boutonTous = document.getElementById("voir-tous");
 
-      const filtres = document.querySelectorAll("[data-filtre]");
-      const artistes = document.querySelectorAll(".carte-artiste");
-      const message = document.getElementById("message-filtre");
-      const boutonTous = document.getElementById("voir-tous");
+  function normaliser(valeur) {
+    return (valeur || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
 
-      function afficherTous() {
-        artistes.forEach(function (artiste) {
-          artiste.style.display = "block";
-        });
+  function afficherTous() {
+    liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+      artiste.style.display = "block";
+    });
 
-        message.style.display = "none";
+    message.style.display = "none";
 
-        filtres.forEach(function (filtre) {
-          filtre.classList.remove("active");
-        });
-      }
+    filtres.forEach(function (filtre) {
+      filtre.classList.remove("active");
+    });
+  }
 
-      filtres.forEach(function (filtre) {
+  filtres.forEach(function (filtre) {
+    filtre.addEventListener("click", function () {
+      const discipline = normaliser(filtre.dataset.filtre);
+      let resultat = 0;
 
-        filtre.addEventListener("click", function () {
-
-          const discipline = filtre.dataset.filtre;
-          let resultat = 0;
-
-          filtres.forEach(function (element) {
-            element.classList.remove("active");
-          });
-
-          filtre.classList.add("active");
-
-          artistes.forEach(function (artiste) {
-
-            if (artiste.dataset.discipline === discipline) {
-              artiste.style.display = "block";
-              resultat++;
-            } else {
-              artiste.style.display = "none";
-            }
-
-          });
-
-          message.style.display = resultat === 0 ? "block" : "none";
-document.querySelector(".section-artistes").scrollIntoView({
-  behavior: "smooth",
-  block: "start"
-});
-        });
-
+      filtres.forEach(function (element) {
+        element.classList.remove("active");
       });
 
-      boutonTous.addEventListener("click", afficherTous);
+      filtre.classList.add("active");
 
+      liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+        const correspond =
+          normaliser(artiste.dataset.discipline) === discipline;
+
+        artiste.style.display = correspond ? "block" : "none";
+
+        if (correspond) resultat++;
+      });
+
+      message.style.display = resultat === 0 ? "block" : "none";
+
+      document.querySelector(".section-artistes").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     });
-  </script>
+  });
+
+  boutonTous.addEventListener("click", afficherTous);
+
+  try {
+    const reponse = await fetch("/api/artistes");
+
+    if (!reponse.ok) throw new Error("Erreur de chargement");
+
+    const artistes = await reponse.json();
+
+    artistes.forEach(function (artiste) {
+      const existe = Array.from(
+        liste.querySelectorAll(".carte-artiste")
+      ).some(function (carte) {
+        return normaliser(carte.dataset.nom) === normaliser(artiste.nom)
+          && normaliser(carte.dataset.municipalite) === normaliser(artiste.municipalite);
+      });
+
+      if (existe) return;
+
+      const carte = document.createElement("div");
+      carte.className = "carte-artiste";
+      carte.dataset.discipline = normaliser(artiste.discipline);
+      carte.dataset.nom = artiste.nom || "";
+      carte.dataset.municipalite = artiste.municipalite || "";
+
+      if (artiste.photo) {
+        const image = document.createElement("img");
+        image.src = artiste.photo;
+        image.alt = artiste.nom || "Photo de l'artiste";
+        carte.appendChild(image);
+      }
+
+      const titre = document.createElement("h3");
+      titre.textContent = artiste.nom || "";
+      carte.appendChild(titre);
+
+      const details = document.createElement("p");
+      details.textContent =
+        (artiste.discipline || "") + " · " +
+        (artiste.municipalite || "");
+      carte.appendChild(details);
+
+      const presentation = document.createElement("p");
+      presentation.textContent = artiste.presentation || "";
+      carte.appendChild(presentation);
+
+      if (artiste.site_web) {
+        try {
+          const url = new URL(artiste.site_web);
+          if (url.protocol === "https:" || url.protocol === "http:") {
+            const lien = document.createElement("a");
+            lien.href = url.href;
+            lien.target = "_blank";
+            lien.rel = "noopener noreferrer";
+            lien.className = "bouton";
+            lien.style.marginTop = "15px";
+            lien.textContent = "Visiter le site de l'artiste";
+            carte.appendChild(lien);
+          }
+        } catch (error) {
+          // Adresse Web invalide : aucun lien n'est affiché.
+        }
+      }
+
+      liste.appendChild(carte);
+    });
+
+  } catch (error) {
+    console.error("Chargement des artistes impossible :", error);
+  }
+});
+</script>
 
 </body>
 </html>
