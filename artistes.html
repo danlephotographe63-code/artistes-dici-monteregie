@@ -383,6 +383,73 @@
 Fondateur et responsable de la plateforme<br><br>
   </footer>
 
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const disciplines = document.querySelectorAll(".discipline");
+  const artistes = document.querySelectorAll(".carte-artiste");
+  const liste = document.getElementById("liste-artistes");
+
+  const message = document.createElement("p");
+  message.textContent = "Aucun artiste n'est encore inscrit dans cette discipline.";
+  message.style.cssText = "color:#e5cc83;text-align:center;padding:25px;display:none;";
+  liste.appendChild(message);
+
+  const attente = liste.querySelector("div:not(.carte-artiste)");
+
+  function ouvrirDiscipline(nom) {
+
+    if (attente) {
+      attente.style.display = "none";
+    }
+
+    let trouve = false;
+
+    artistes.forEach(function (artiste) {
+      const correspond = artiste.dataset.discipline === nom;
+      artiste.style.display = correspond ? "block" : "none";
+
+      if (correspond) {
+        trouve = true;
+      }
+    });
+
+    message.style.display = trouve ? "none" : "block";
+  }
+
+  disciplines.forEach(function (carre) {
+
+    carre.style.cursor = "pointer";
+
+    carre.addEventListener("click", function () {
+
+      const titre = carre.querySelector("h3").textContent.trim();
+
+      const categories = {
+        "Photographie": "photographie",
+        "Peinture et dessin": "peinture",
+        "Sculpture et artisanat": "sculpture",
+        "Musique": "musique",
+        "Arts numériques": "numerique",
+        "Autres disciplines": "autres"
+      };
+
+      ouvrirDiscipline(categories[titre]);
+    });
+
+    carre.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        carre.click();
+      }
+    });
+
+  });
+
+});
+</script>
+
 </body>
 </html>
 
