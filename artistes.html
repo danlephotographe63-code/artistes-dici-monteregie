@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="fr-CA">
 <head>
@@ -154,6 +153,10 @@
 
     .bouton:hover {
       background: #e5cc83;
+    }
+
+    .carte-artiste .bouton {
+      margin: 15px 5px 0;
     }
 
     .disciplines {
@@ -311,9 +314,9 @@
         <!-- PROFIL DE DANIEL DULUDE -->
 
         <div class="carte-artiste"
-           data-discipline="photographie"
-data-nom="Le gars de la photo"
-data-municipalite="Saint-Jean-sur-Richelieu">
+             data-discipline="photographie"
+             data-nom="Le gars de la photo"
+             data-municipalite="Saint-Jean-sur-Richelieu">
 
           <img src="logo-le-gars-de-la-photo.png"
                alt="Le gars de la photo - Daniel Dulude">
@@ -324,9 +327,8 @@ data-municipalite="Saint-Jean-sur-Richelieu">
             Photographie · Saint-Jean-sur-Richelieu
           </p>
 
-          <a href="daniel-dulude.html"
-             class="bouton"
-             style="margin-top:15px;">
+          <a href="modele-artiste.html?id=3"
+             class="bouton">
             Découvrir son univers
           </a>
 
@@ -404,10 +406,7 @@ data-municipalite="Saint-Jean-sur-Richelieu">
         et soumettez votre candidature.
       </p>
 
-      <a class="bouton"
-      href="inscription.html">
-        
-         
+      <a class="bouton" href="inscription.html">
         Soumettre ma candidature
       </a>
 
@@ -428,136 +427,174 @@ data-municipalite="Saint-Jean-sur-Richelieu">
     Fondateur et responsable de la plateforme
   </footer>
 
- 
-<script>
-document.addEventListener("DOMContentLoaded", async function () {
-  const liste = document.getElementById("liste-artistes");
-  const filtres = document.querySelectorAll("[data-filtre]");
-  const message = document.getElementById("message-filtre");
-  const boutonTous = document.getElementById("voir-tous");
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
 
-  function normaliser(valeur) {
-    return (valeur || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim();
-  }
+      const liste = document.getElementById("liste-artistes");
+      const filtres = document.querySelectorAll("[data-filtre]");
+      const message = document.getElementById("message-filtre");
+      const boutonTous = document.getElementById("voir-tous");
 
-  function afficherTous() {
-    liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
-      artiste.style.display = "block";
-    });
-
-    message.style.display = "none";
-
-    filtres.forEach(function (filtre) {
-      filtre.classList.remove("active");
-    });
-  }
-
-  filtres.forEach(function (filtre) {
-    filtre.addEventListener("click", function () {
-      const discipline = normaliser(filtre.dataset.filtre);
-      let resultat = 0;
-
-      filtres.forEach(function (element) {
-        element.classList.remove("active");
-      });
-
-      filtre.classList.add("active");
-
-      liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
-        const correspond =
-          normaliser(artiste.dataset.discipline) === discipline;
-
-        artiste.style.display = correspond ? "block" : "none";
-
-        if (correspond) resultat++;
-      });
-
-      message.style.display = resultat === 0 ? "block" : "none";
-
-      document.querySelector(".section-artistes").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
-  });
-
-  boutonTous.addEventListener("click", afficherTous);
-
-  try {
-    const reponse = await fetch("/api/artistes");
-
-    if (!reponse.ok) throw new Error("Erreur de chargement");
-
-    const artistes = await reponse.json();
-
-    artistes.forEach(function (artiste) {
-      const existe = Array.from(
-        liste.querySelectorAll(".carte-artiste")
-      ).some(function (carte) {
-        return normaliser(carte.dataset.nom) === normaliser(artiste.nom)
-          && normaliser(carte.dataset.municipalite) === normaliser(artiste.municipalite);
-      });
-
-      if (existe) return;
-
-      const carte = document.createElement("div");
-      carte.className = "carte-artiste";
-      carte.dataset.discipline = normaliser(artiste.discipline);
-      carte.dataset.nom = artiste.nom || "";
-      carte.dataset.municipalite = artiste.municipalite || "";
-
-      if (artiste.photo) {
-        const image = document.createElement("img");
-        image.src = artiste.photo;
-        image.alt = artiste.nom || "Photo de l'artiste";
-        carte.appendChild(image);
+      function normaliser(valeur) {
+        return (valeur || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim();
       }
 
-      const titre = document.createElement("h3");
-      titre.textContent = artiste.nom || "";
-      carte.appendChild(titre);
+      function afficherTous() {
+        liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+          artiste.style.display = "block";
+        });
 
-      const details = document.createElement("p");
-      details.textContent =
-        (artiste.discipline || "") + " · " +
-        (artiste.municipalite || "");
-      carte.appendChild(details);
+        message.style.display = "none";
 
-      const presentation = document.createElement("p");
-      presentation.textContent = artiste.presentation || "";
-      carte.appendChild(presentation);
+        filtres.forEach(function (filtre) {
+          filtre.classList.remove("active");
+        });
+      }
 
-      if (artiste.site_web) {
-        try {
-          const url = new URL(artiste.site_web);
-          if (url.protocol === "https:" || url.protocol === "http:") {
-            const lien = document.createElement("a");
-            lien.href = url.href;
-            lien.target = "_blank";
-            lien.rel = "noopener noreferrer";
-            lien.className = "bouton";
-            lien.style.marginTop = "15px";
-            lien.textContent = "Visiter le site de l'artiste";
-            carte.appendChild(lien);
-          }
-        } catch (error) {
-          // Adresse Web invalide : aucun lien n'est affiché.
+      filtres.forEach(function (filtre) {
+        filtre.addEventListener("click", function () {
+
+          const discipline = normaliser(filtre.dataset.filtre);
+          let resultat = 0;
+
+          filtres.forEach(function (element) {
+            element.classList.remove("active");
+          });
+
+          filtre.classList.add("active");
+
+          liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+
+            const correspond =
+              normaliser(artiste.dataset.discipline) === discipline;
+
+            artiste.style.display = correspond ? "block" : "none";
+
+            if (correspond) resultat++;
+          });
+
+          message.style.display = resultat === 0 ? "block" : "none";
+
+          document.querySelector(".section-artistes").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        });
+      });
+
+      boutonTous.addEventListener("click", afficherTous);
+
+      try {
+
+        const reponse = await fetch("/api/artistes");
+
+        if (!reponse.ok) {
+          throw new Error("Erreur de chargement");
         }
+
+        const artistes = await reponse.json();
+
+        artistes.forEach(function (artiste) {
+
+          const existe = Array.from(
+            liste.querySelectorAll(".carte-artiste")
+          ).some(function (carte) {
+
+            return normaliser(carte.dataset.nom) === normaliser(artiste.nom)
+              && normaliser(carte.dataset.municipalite) === normaliser(artiste.municipalite);
+          });
+
+          if (existe) return;
+
+          const carte = document.createElement("div");
+
+          carte.className = "carte-artiste";
+          carte.dataset.discipline = normaliser(artiste.discipline);
+          carte.dataset.nom = artiste.nom || "";
+          carte.dataset.municipalite = artiste.municipalite || "";
+
+          if (artiste.photo) {
+            const image = document.createElement("img");
+            image.src = artiste.photo;
+            image.alt = artiste.nom || "Photo de l'artiste";
+            carte.appendChild(image);
+          }
+
+          const titre = document.createElement("h3");
+          titre.textContent = artiste.nom || "";
+          carte.appendChild(titre);
+
+          const details = document.createElement("p");
+          details.textContent =
+            (artiste.discipline || "") + " · " +
+            (artiste.municipalite || "");
+
+          carte.appendChild(details);
+
+          const presentation = document.createElement("p");
+          presentation.textContent = artiste.presentation || "";
+          carte.appendChild(presentation);
+
+          if (
+            artiste.contact_public === "Site Web" &&
+            artiste.site_web
+          ) {
+            try {
+
+              let adresse = artiste.site_web.trim();
+
+              if (!/^https?:\/\//i.test(adresse)) {
+                adresse = "https://" + adresse;
+              }
+
+              const url = new URL(adresse);
+
+              if (url.protocol === "https:" || url.protocol === "http:") {
+
+                const lien = document.createElement("a");
+
+                lien.href = url.href;
+                lien.target = "_blank";
+                lien.rel = "noopener noreferrer";
+                lien.className = "bouton";
+                lien.textContent = "Visiter le site de l'artiste";
+
+                carte.appendChild(lien);
+              }
+
+            } catch (error) {
+              console.warn("Adresse Web invalide.");
+            }
+          }
+
+          const profil = document.createElement("a");
+
+          profil.href =
+            "modele-artiste.html?id=" +
+            encodeURIComponent(artiste.id);
+
+          profil.className = "bouton";
+          profil.textContent = "Découvrir son univers";
+
+          carte.appendChild(profil);
+
+          liste.appendChild(carte);
+
+        });
+
+      } catch (error) {
+        console.error(
+          "Chargement des artistes impossible :",
+          error
+        );
       }
 
-      liste.appendChild(carte);
     });
-
-  } catch (error) {
-    console.error("Chargement des artistes impossible :", error);
-  }
-});
-</script>
+  </script>
 
 </body>
 </html>
-
