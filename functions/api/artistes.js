@@ -1,3 +1,4 @@
+
 export async function onRequestGet({ env }) {
   if (!env.DB) {
     return Response.json(
@@ -9,7 +10,8 @@ export async function onRequestGet({ env }) {
   try {
     const result = await env.DB.prepare(
       `SELECT id, nom, discipline, municipalite,
-              presentation, site_web, photo
+              presentation, site_web, photo,
+              description_oeuvres, contact_public
        FROM artistes
        WHERE statut = 'Publie'
        ORDER BY nom ASC`
