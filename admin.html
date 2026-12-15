@@ -192,27 +192,59 @@ async function chargerCandidatures() {
     }
 
     data.forEach(item => {
-      const bloc = document.createElement("div");
-      bloc.className = "candidature";
+  const bloc = document.createElement("div");
+  bloc.className = "candidature";
 
-      const titre = document.createElement("h3");
-      titre.textContent = item.nom || "";
+  const titre = document.createElement("h3");
+  titre.textContent = item.nom || "";
 
-      const details = document.createElement("p");
-      details.textContent =
-        "Discipline : " + (item.discipline || "") +
-        " | Municipalité : " + (item.municipalite || "") +
-        " | Statut : " + (item.statut || "");
+  const details = document.createElement("p");
+  details.textContent =
+    "Discipline : " + (item.discipline || "") +
+    " | Municipalité : " + (item.municipalite || "") +
+    " | Statut : " + (item.statut || "");
 
-      bloc.append(titre, details);
-      liste.appendChild(bloc);
-    });
+  const accepter = document.createElement("button");
+  accepter.textContent = "Accepter";
+  accepter.onclick = () => modifierStatut(item.id, "Acceptée");
+
+  const refuser = document.createElement("button");
+  refuser.textContent = "Refuser";
+  refuser.onclick = () => modifierStatut(item.id, "Refusée");
+
+  const attente = document.createElement("button");
+  attente.textContent = "Remettre en attente";
+  attente.onclick = () => modifierStatut(item.id, "En attente");
+
+  bloc.append(titre, details, accepter, refuser, attente);
+  liste.appendChild(bloc);
+});
 
   } catch (error) {
     liste.textContent = "Erreur de chargement.";
   }
 }
+async function modifierStatut(id, statut) {
+  try {
+    const response = await fetch("/api/admin/statut", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ id, statut })
+    });
 
+    if (!response.ok) {
+      alert("Impossible de modifier le statut.");
+      return;
+    }
+
+    await chargerCandidatures();
+
+  } catch (error) {
+    alert("Erreur de communication avec le serveur.");
+  }
+}
 async function deconnecter() {
   await fetch("/api/admin/logout", {
     method: "POST"
