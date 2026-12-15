@@ -123,6 +123,11 @@
       text-decoration: none;
     }
 
+    .coordonnees a:hover,
+    footer a:hover {
+      text-decoration: underline;
+    }
+
     .retour {
       text-align: center;
       margin: 40px 0;
@@ -138,6 +143,16 @@
       font-weight: bold;
     }
 
+    .bouton:hover {
+      background: #e5cc83;
+    }
+
+    #message {
+      text-align: center;
+      color: #e5cc83;
+      padding: 25px;
+    }
+
     footer {
       background: #080808;
       border-top: 1px solid #9a7a35;
@@ -150,12 +165,6 @@
     footer a {
       color: #e5cc83;
       text-decoration: none;
-    }
-
-    #message {
-      text-align: center;
-      color: #e5cc83;
-      padding: 25px;
     }
 
     @media (max-width: 600px) {
@@ -244,7 +253,9 @@
       const message = document.getElementById("message");
       const contenu = document.getElementById("contenu");
 
-      const id = new URLSearchParams(window.location.search).get("id");
+      const id = new URLSearchParams(
+        window.location.search
+      ).get("id");
 
       if (!id || !/^[1-9]\d*$/.test(id)) {
         message.textContent = "Aucun artiste sélectionné.";
@@ -262,7 +273,9 @@
 
         const artiste = await reponse.json();
 
-        document.getElementById("nom").textContent = artiste.nom || "Artiste";
+        document.getElementById("nom").textContent =
+          artiste.nom || "Artiste";
+
         document.getElementById("discipline").textContent =
           [artiste.discipline, artiste.municipalite]
             .filter(Boolean)
@@ -275,7 +288,8 @@
           document.getElementById("description").textContent =
             artiste.description_oeuvres;
 
-          document.getElementById("section-description").hidden = false;
+          document.getElementById("section-description").hidden =
+            false;
         }
 
         document.getElementById("municipalite").textContent =
@@ -294,13 +308,11 @@
           cadre.appendChild(image);
           galerie.appendChild(cadre);
         } else {
-          galerie.textContent =
-            "Les photos des créations seront ajoutées ici.";
-          galerie.className = "galerie";
           const cadre = document.createElement("div");
           cadre.className = "photo";
           cadre.textContent =
             "Les photos de l'artiste seront ajoutées ici.";
+
           galerie.appendChild(cadre);
         }
 
@@ -317,15 +329,21 @@
           try {
             const url = new URL(adresse);
 
-            if (url.protocol === "https:" || url.protocol === "http:") {
+            if (
+              url.protocol === "https:" ||
+              url.protocol === "http:"
+            ) {
               const lien = document.createElement("a");
+
               lien.href = url.href;
               lien.textContent = "Visiter le site Web de l'artiste";
               lien.target = "_blank";
               lien.rel = "noopener noreferrer";
 
               document.getElementById("site-web").appendChild(lien);
-              document.getElementById("section-contact").hidden = false;
+
+              document.getElementById("section-contact").hidden =
+                false;
             }
           } catch (erreur) {
             console.warn("Adresse Web invalide.");
@@ -333,7 +351,8 @@
         }
 
         if (artiste.municipalite) {
-          document.getElementById("section-contact").hidden = false;
+          document.getElementById("section-contact").hidden =
+            false;
         }
 
         document.title =
