@@ -1,3 +1,4 @@
+
 export async function onRequestPost({ request, env }) {
   try {
     const data = await request.json();
@@ -17,6 +18,14 @@ export async function onRequestPost({ request, env }) {
           { status: 400 }
         );
       }
+    }
+
+    // Vérification obligatoire du consentement
+    if (data.autorisation !== "oui") {
+      return Response.json(
+        { erreur: "Vous devez accepter les conditions avant de soumettre votre candidature." },
+        { status: 400 }
+      );
     }
 
     await env.DB.prepare(`
