@@ -471,7 +471,10 @@
           });
 
           message.style.display = resultat === 0 ? "block" : "none";
-
+document.querySelector(".section-artistes").scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+});
         });
 
       });
