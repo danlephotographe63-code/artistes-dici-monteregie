@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inscription des artistes | Artistes d'ici – Montérégie</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #101010;
+      color: #f5f2e9;
+      margin: 0;
+      padding: 30px 15px;
+    }
+    main {
+      max-width: 700px;
+      margin: auto;
+      background: #191919;
+      border: 1px solid #9a7a35;
+      border-radius: 10px;
+      padding: 25px;
+    }
+    h1, h2 { color: #e5cc83; text-align: center; }
+    p { color: #d0ccc2; line-height: 1.6; }
+    label { display: block; margin-top: 18px; color: #e5cc83; }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 7px;
+      padding: 12px;
+      background: #101010;
+      color: white;
+      border: 1px solid #66552e;
+      border-radius: 5px;
+      font: inherit;
+    }
+    textarea { min-height: 120px; }
+    button {
+      margin-top: 25px;
+      padding: 14px 25px;
+      background: #c9a44c;
+      color: #101010;
+      border: 0;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #resultat { margin-top: 20px; text-align: center; }
+    a { color: #e5cc83; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Inscription des artistes</h1>
+  <p>Artistes d'ici – Montérégie offre une vitrine gratuite aux artistes amateurs et professionnels. Chaque candidature est vérifiée avant publication.</p>
+
+  <form id="formulaire">
+    <label>Nom de l'artiste ou nom complet *
+      <input name="nom" required>
+    </label>
+
+    <label>Adresse courriel *
+      <input type="email" name="courriel" required>
+    </label>
+
+    <label>Discipline *
+      <select name="discipline" required>
+        <option value="">Choisir une discipline</option>
+        <option value="photographie">Photographie</option>
+        <option value="peinture">Peinture et dessin</option>
+        <option value="sculpture">Sculpture et artisanat</option>
+        <option value="musique">Musique</option>
+        <option value="numerique">Arts numériques</option>
+        <option value="autres">Autres disciplines</option>
+      </select>
+    </label>
+
+    <label>Municipalité *
+      <input name="municipalite" required>
+    </label>
+
+    <label>Présentation de l'artiste *
+      <textarea name="presentation" required></textarea>
+    </label>
+
+    <label>Site Web ou réseaux sociaux
+      <input name="site_web">
+    </label>
+
+    <label>Description des œuvres
+      <textarea name="description_oeuvres"></textarea>
+    </label>
+
+    <label>Contact public souhaité
+      <select name="contact_public">
+        <option value="">Choisir</option>
+        <option value="Courriel">Courriel</option>
+        <option value="Site Web">Site Web</option>
+        <option value="Facebook">Facebook</option>
+        <option value="Instagram">Instagram</option>
+        <option value="Aucun">Aucun</option>
+      </select>
+    </label>
+
+    <label>
+      <input type="checkbox" id="autorisation" required>
+      Je confirme avoir le droit de partager les renseignements et les images soumis, et j'accepte leur vérification avant publication.
+    </label>
+
+    <button type="submit">Envoyer ma candidature</button>
+  </form>
+
+  <p id="resultat" role="status"></p>
+  <p><a href="artistes.html">Retour au répertoire des artistes</a></p>
+</main>
+
+<script>
+document.getElementById("formulaire").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const formulaire = e.target;
+  const bouton = formulaire.querySelector("button");
+  const resultat = document.getElementById("resultat");
+
+  bouton.disabled = true;
+  bouton.textContent = "Envoi en cours...";
+  resultat.textContent = "";
+
+  const donnees = Object.fromEntries(new FormData(formulaire).entries());
+
+  try {
+    const reponse = await fetch("/api/candidatures", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(donnees)
+    });
+
+    const retour = await reponse.json();
+
+    if (!reponse.ok) throw new Error(retour.erreur || "Erreur d'envoi.");
+
+    formulaire.reset();
+    resultat.textContent = "Votre candidature a bien été reçue. Elle sera examinée avant publication.";
+  } catch (erreur) {
+    resultat.textContent = "Une erreur est survenue. Veuillez réessayer.";
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = "Envoyer ma candidature";
+  }
+});
+</script>
+</body>
+</html>
