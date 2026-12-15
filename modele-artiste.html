@@ -1,5 +1,5 @@
-<!DOCTYPE html>
 
+<!DOCTYPE html>
 <html lang="fr-CA">
 <head>
   <meta charset="UTF-8">
@@ -69,7 +69,9 @@
       text-align: center;
     }
 
-    .presentation {
+    .presentation,
+    .description,
+    .coordonnees {
       background: #191919;
       border: 1px solid #725b2d;
       border-radius: 9px;
@@ -77,10 +79,12 @@
       text-align: center;
     }
 
-    .presentation p {
+    .presentation p,
+    .description p {
       color: #d0ccc2;
       max-width: 750px;
       margin: auto;
+      white-space: pre-line;
     }
 
     .galerie {
@@ -107,14 +111,6 @@
       height: 260px;
       object-fit: cover;
       border-radius: 6px;
-    }
-
-    .coordonnees {
-      background: #191919;
-      border: 1px solid #725b2d;
-      border-radius: 9px;
-      padding: 28px;
-      text-align: center;
     }
 
     .coordonnees p {
@@ -156,6 +152,12 @@
       text-decoration: none;
     }
 
+    #message {
+      text-align: center;
+      color: #e5cc83;
+      padding: 25px;
+    }
+
     @media (max-width: 600px) {
       .hero h1 {
         font-size: 30px;
@@ -166,6 +168,7 @@
       }
 
       .presentation,
+      .description,
       .coordonnees {
         padding: 22px 16px;
       }
@@ -180,49 +183,38 @@
   </header>
 
   <section class="hero">
-    <h1>Nom de l'artiste</h1>
-    <p>Discipline artistique · Municipalité</p>
+    <h1 id="nom">Chargement...</h1>
+    <p id="discipline">Profil d'artiste</p>
   </section>
 
   <main>
 
-    <section class="presentation">
-      <h2>Présentation de l'artiste</h2>
-      <p>
-        La présentation du parcours, de la démarche
-        artistique et de la passion de l'artiste
-        sera ajoutée ici après son approbation.
-      </p>
-    </section>
+    <p id="message">Chargement du profil de l'artiste...</p>
 
-    <section>
-      <h2>Galerie de ses créations</h2>
+    <div id="contenu" hidden>
 
-      <div class="galerie">
+      <section class="presentation">
+        <h2>Présentation de l'artiste</h2>
+        <p id="presentation"></p>
+      </section>
 
-        <div class="photo">
-          Les photos de l'artiste seront ajoutées ici.
-        </div>
+      <section class="description" id="section-description" hidden>
+        <h2>Mes œuvres et ma démarche artistique</h2>
+        <p id="description"></p>
+      </section>
 
-        <div class="photo">
-          Les photos de l'artiste seront ajoutées ici.
-        </div>
+      <section>
+        <h2>Galerie de ses créations</h2>
+        <div class="galerie" id="galerie"></div>
+      </section>
 
-        <div class="photo">
-          Les photos de l'artiste seront ajoutées ici.
-        </div>
+      <section class="coordonnees" id="section-contact" hidden>
+        <h2>Découvrir et contacter l'artiste</h2>
+        <p id="municipalite"></p>
+        <p id="site-web"></p>
+      </section>
 
-        <div class="photo">
-          Les photos de l'artiste seront ajoutées ici.
-        </div>
-
-      </div>
-    </section>
-
-    <section class="coordonnees">
-      <h2>Découvrir et contacter l'artiste</h2>
-      <p>Les coordonnées publiques autorisées seront ajoutées ici.</p>
-    </section>
+    </div>
 
     <div class="retour">
       <a class="bouton" href="artistes.html">
@@ -246,6 +238,121 @@
     <br><br>
     © 2026 Artistes d'ici – Montérégie
   </footer>
+
+  <script>
+    async function chargerArtiste() {
+      const message = document.getElementById("message");
+      const contenu = document.getElementById("contenu");
+
+      const id = new URLSearchParams(window.location.search).get("id");
+
+      if (!id || !/^[1-9]\d*$/.test(id)) {
+        message.textContent = "Aucun artiste sélectionné.";
+        return;
+      }
+
+      try {
+        const reponse = await fetch(
+          `/api/artiste?id=${encodeURIComponent(id)}`
+        );
+
+        if (!reponse.ok) {
+          throw new Error("Profil introuvable.");
+        }
+
+        const artiste = await reponse.json();
+
+        document.getElementById("nom").textContent = artiste.nom || "Artiste";
+        document.getElementById("discipline").textContent =
+          [artiste.discipline, artiste.municipalite]
+            .filter(Boolean)
+            .join(" · ");
+
+        document.getElementById("presentation").textContent =
+          artiste.presentation || "Présentation à venir.";
+
+        if (artiste.description_oeuvres) {
+          document.getElementById("description").textContent =
+            artiste.description_oeuvres;
+
+          document.getElementById("section-description").hidden = false;
+        }
+
+        document.getElementById("municipalite").textContent =
+          artiste.municipalite || "";
+
+        const galerie = document.getElementById("galerie");
+
+        if (artiste.photo) {
+          const cadre = document.createElement("div");
+          cadre.className = "photo";
+
+          const image = document.createElement("img");
+          image.src = artiste.photo;
+          image.alt = "Œuvre de " + (artiste.nom || "l'artiste");
+
+          cadre.appendChild(image);
+          galerie.appendChild(cadre);
+        } else {
+          galerie.textContent =
+            "Les photos des créations seront ajoutées ici.";
+          galerie.className = "galerie";
+          const cadre = document.createElement("div");
+          cadre.className = "photo";
+          cadre.textContent =
+            "Les photos de l'artiste seront ajoutées ici.";
+          galerie.appendChild(cadre);
+        }
+
+        if (
+          artiste.contact_public === "Site Web" &&
+          artiste.site_web
+        ) {
+          let adresse = artiste.site_web.trim();
+
+          if (!/^https?:\/\//i.test(adresse)) {
+            adresse = "https://" + adresse;
+          }
+
+          try {
+            const url = new URL(adresse);
+
+            if (url.protocol === "https:" || url.protocol === "http:") {
+              const lien = document.createElement("a");
+              lien.href = url.href;
+              lien.textContent = "Visiter le site Web de l'artiste";
+              lien.target = "_blank";
+              lien.rel = "noopener noreferrer";
+
+              document.getElementById("site-web").appendChild(lien);
+              document.getElementById("section-contact").hidden = false;
+            }
+          } catch (erreur) {
+            console.warn("Adresse Web invalide.");
+          }
+        }
+
+        if (artiste.municipalite) {
+          document.getElementById("section-contact").hidden = false;
+        }
+
+        document.title =
+          (artiste.nom || "Profil d'artiste") +
+          " | Artistes d'ici – Montérégie";
+
+        message.hidden = true;
+        contenu.hidden = false;
+
+      } catch (erreur) {
+        message.textContent =
+          "Impossible de charger ce profil. Vérifiez le lien ou réessayez plus tard.";
+
+        console.error(erreur);
+      }
+    }
+
+    chargerArtiste();
+  </script>
 
 </body>
 </html>
