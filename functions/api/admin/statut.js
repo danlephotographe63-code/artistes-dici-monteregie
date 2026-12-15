@@ -1,4 +1,5 @@
 
+
 async function verifierSession(request, secret) {
   const cookies = request.headers.get("Cookie") || "";
   const match = cookies.match(/(?:^|;\s*)admin_session=([^;]+)/);
@@ -38,12 +39,18 @@ async function verifierSession(request, secret) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.ADMIN_PASSWORD) {
-    return Response.json({ erreur: "Configuration manquante." }, { status: 500 });
+  if (!env.ADMIN_PASSWORD || !env.DB) {
+    return Response.json(
+      { erreur: "Configuration manquante." },
+      { status: 500 }
+    );
   }
 
   if (!(await verifierSession(request, env.ADMIN_PASSWORD))) {
-    return Response.json({ erreur: "Accès refusé." }, { status: 401 });
+    return Response.json(
+      { erreur: "Accès refusé." },
+      { status: 401 }
+    );
   }
 
   let data;
@@ -51,28 +58,78 @@ export async function onRequestPost({ request, env }) {
   try {
     data = await request.json();
   } catch {
-    return Response.json({ erreur: "Requête invalide." }, { status: 400 });
+    return Response.json(
+      { erreur: "Requête invalide." },
+      { status: 400 }
+    );
   }
 
   const id = Number(data.id);
   const statut = data.statut;
 
-  if (!Number.isInteger(id) || id < 1 ||
-      !["En attente", "Acceptée", "Refusée"].includes(statut)) {
-    return Response.json({ erreur: "Données invalides." }, { status: 400 });
+  if (
+    !Number.isInteger(id) ||
+    id < 1 ||
+    !["En attente", "Acceptée", "Refusée"].includes(statut)
+  ) {
+    return Response.json(
+      { erreur: "Données invalides." },
+      { status: 400 }
+    );
   }
 
   try {
-    const result = await env.DB.prepare(
+    const candidature = await env.DB.prepare(
+      `SELECT nom, discipline, municipalite, presentation, site_web
+       FROM candidatures
+       WHERE id = ?`
+    ).bind(id).first();
+
+    if (!candidature) {
+      return Response.json(
+        { erreur: "Candidature introuvable." },
+        { status: 404 }
+      );
+    }
+
+    await env.DB.prepare(
       "UPDATE candidatures SET statut = ? WHERE id = ?"
     ).bind(statut, id).run();
 
-    if (result.meta.changes === 0) {
-      return Response.json({ erreur: "Candidature introuvable." }, { status: 404 });
+    if (statut === "Acceptée") {
+      await env.DB.prepare(
+        `INSERT INTO artistes
+         (nom, discipline, municipalite, presentation, site_web, statut, candidature_id)
+         VALUES (?, ?, ?, ?, ?, 'Publie', ?)
+         ON CONFLICT(candidature_id) DO UPDATE SET
+           nom = excluded.nom,
+           discipline = excluded.discipline,
+           municipalite = excluded.municipalite,
+           presentation = excluded.presentation,
+           site_web = excluded.site_web,
+           statut = 'Publie'`
+      ).bind(
+        candidature.nom,
+        candidature.discipline,
+        candidature.municipalite,
+        candidature.presentation,
+        candidature.site_web,
+        id
+      ).run();
+    } else {
+      await env.DB.prepare(
+        "UPDATE artistes SET statut = 'Masqué' WHERE candidature_id = ?"
+      ).bind(id).run();
     }
 
-    return Response.json({ message: "Statut modifié avec succès." });
-  } catch {
-    return Response.json({ erreur: "Erreur de mise à jour." }, { status: 500 });
+    return Response.json({
+      message: "Statut modifié et publication traitée avec succès."
+    });
+
+  } catch (error) {
+    return Response.json(
+      { erreur: "Erreur de mise à jour." },
+      { status: 500 }
+    );
   }
 }
