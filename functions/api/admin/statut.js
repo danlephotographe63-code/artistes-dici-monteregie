@@ -1,5 +1,4 @@
 
-
 async function verifierSession(request, secret) {
   const cookies = request.headers.get("Cookie") || "";
   const match = cookies.match(/(?:^|;\s*)admin_session=([^;]+)/);
@@ -80,7 +79,8 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const candidature = await env.DB.prepare(
-      `SELECT nom, discipline, municipalite, presentation, site_web
+      `SELECT nom, discipline, municipalite, presentation,
+              site_web, description_oeuvres, contact_public
        FROM candidatures
        WHERE id = ?`
     ).bind(id).first();
@@ -99,14 +99,17 @@ export async function onRequestPost({ request, env }) {
     if (statut === "Acceptée") {
       await env.DB.prepare(
         `INSERT INTO artistes
-         (nom, discipline, municipalite, presentation, site_web, statut, candidature_id)
-         VALUES (?, ?, ?, ?, ?, 'Publie', ?)
+         (nom, discipline, municipalite, presentation, site_web,
+          description_oeuvres, contact_public, statut, candidature_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'Publie', ?)
          ON CONFLICT(candidature_id) DO UPDATE SET
            nom = excluded.nom,
            discipline = excluded.discipline,
            municipalite = excluded.municipalite,
            presentation = excluded.presentation,
            site_web = excluded.site_web,
+           description_oeuvres = excluded.description_oeuvres,
+           contact_public = excluded.contact_public,
            statut = 'Publie'`
       ).bind(
         candidature.nom,
@@ -114,6 +117,8 @@ export async function onRequestPost({ request, env }) {
         candidature.municipalite,
         candidature.presentation,
         candidature.site_web,
+        candidature.description_oeuvres,
+        candidature.contact_public,
         id
       ).run();
     } else {
