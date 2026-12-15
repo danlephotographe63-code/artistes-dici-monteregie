@@ -435,13 +435,13 @@
       const message = document.getElementById("message-filtre");
       const boutonTous = document.getElementById("voir-tous");
 
-      function normaliser(valeur) {
-        return (valeur || "")
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .trim();
-      }
+     function normaliser(valeur) {
+  return (valeur || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
 
       function afficherTous() {
         liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
@@ -501,12 +501,18 @@
         artistes.forEach(function (artiste) {
 
           const existe = Array.from(
-            liste.querySelectorAll(".carte-artiste")
-          ).some(function (carte) {
+  liste.querySelectorAll(".carte-artiste")
+).some(function (carte) {
+  const memeNom =
+    normaliser(carte.dataset.nom) === normaliser(artiste.nom);
 
-            return normaliser(carte.dataset.nom) === normaliser(artiste.nom)
-              && normaliser(carte.dataset.municipalite) === normaliser(artiste.municipalite);
-          });
+  const memeMunicipalite =
+    normaliser(carte.dataset.municipalite)
+      .replace(/qc$/, "") ===
+    normaliser(artiste.municipalite).replace(/qc$/, "");
+
+  return memeNom && memeMunicipalite;
+});
 
           if (existe) return;
 
