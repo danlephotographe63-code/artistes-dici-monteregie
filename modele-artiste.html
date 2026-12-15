@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Découvrez les œuvres et le parcours d'un artiste de la Montérégie.">
+  <title>Profil d'artiste | Artistes d'ici – Montérégie</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #101010;
+      color: #f5f2e9;
+      line-height: 1.7;
+    }
+
+    header {
+      background: #080808;
+      border-bottom: 1px solid #9a7a35;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header a {
+      color: #e5cc83;
+      text-decoration: none;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 65px 20px;
+      background: linear-gradient(180deg, #1b1b1b, #101010);
+    }
+
+    .hero h1 {
+      color: #e5cc83;
+      font-size: 38px;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #c9a44c;
+      font-size: 17px;
+    }
+
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 45px 22px;
+    }
+
+    section {
+      margin-bottom: 50px;
+    }
+
+    h2 {
+      color: #e5cc83;
+      font-size: 25px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .presentation {
+      background: #191919;
+      border: 1px solid #725b2d;
+      border-radius: 9px;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .presentation p {
+      color: #d0ccc2;
+      max-width: 750px;
+      margin: auto;
+    }
+
+    .galerie {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .photo {
+      min-height: 220px;
+      background: #1a1a1a;
+      border: 1px solid #725b2d;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: #b8b5ad;
+    }
+
+    .photo img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .coordonnees {
+      background: #191919;
+      border: 1px solid #725b2d;
+      border-radius: 9px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .coordonnees p {
+      margin: 8px 0;
+      color: #d0ccc2;
+    }
+
+    .coordonnees a {
+      color: #e5cc83;
+      text-decoration: none;
+    }
+
+    .retour {
+      text-align: center;
+      margin: 40px 0;
+    }
+
+    .bouton {
+      display: inline-block;
+      background: #c9a44c;
+      color: #101010;
+      padding: 12px 25px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    footer {
+      background: #080808;
+      border-top: 1px solid #9a7a35;
+      text-align: center;
+      padding: 30px 20px;
+      color: #aaa69c;
+      font-size: 14px;
+    }
+
+    footer a {
+      color: #e5cc83;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 {
+        font-size: 30px;
+      }
+
+      main {
+        padding: 35px 15px;
+      }
+
+      .presentation,
+      .coordonnees {
+        padding: 22px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a href="index.html">ARTISTES D'ICI – MONTÉRÉGIE</a>
+  </header>
+
+  <section class="hero">
+    <h1>Nom de l'artiste</h1>
+    <p>Discipline artistique · Municipalité</p>
+  </section>
+
+  <main>
+
+    <section class="presentation">
+      <h2>Présentation de l'artiste</h2>
+      <p>
+        La présentation du parcours, de la démarche
+        artistique et de la passion de l'artiste
+        sera ajoutée ici après son approbation.
+      </p>
+    </section>
+
+    <section>
+      <h2>Galerie de ses créations</h2>
+
+      <div class="galerie">
+
+        <div class="photo">
+          Les photos de l'artiste seront ajoutées ici.
+        </div>
+
+        <div class="photo">
+          Les photos de l'artiste seront ajoutées ici.
+        </div>
+
+        <div class="photo">
+          Les photos de l'artiste seront ajoutées ici.
+        </div>
+
+        <div class="photo">
+          Les photos de l'artiste seront ajoutées ici.
+        </div>
+
+      </div>
+    </section>
+
+    <section class="coordonnees">
+      <h2>Découvrir et contacter l'artiste</h2>
+      <p>Les coordonnées publiques autorisées seront ajoutées ici.</p>
+    </section>
+
+    <div class="retour">
+      <a class="bouton" href="artistes.html">
+        Retour au répertoire des artistes
+      </a>
+    </div>
+
+  </main>
+
+  <footer>
+    Artistes d'ici – Montérégie<br>
+    Les talents d'ici méritent d'être vus.<br><br>
+
+    Créé et développé par <strong>Daniel Dulude</strong><br>
+    Fondateur et responsable de la plateforme<br><br>
+
+    <a href="index.html">Accueil</a>
+    &nbsp; | &nbsp;
+    <a href="confidentialite.html">Politique de confidentialité</a>
+
+    <br><br>
+    © 2026 Artistes d'ici – Montérégie
+  </footer>
+
+</body>
+</html>
