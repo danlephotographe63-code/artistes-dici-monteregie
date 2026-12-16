@@ -122,6 +122,16 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Protection permanente des profils personnels ID 1 et ID 3.
+    if ([1, 3].includes(Number(profil.id))) {
+      return Response.json(
+        {
+          erreur: "Ce profil personnel est protégé et ne peut pas être publié ou modifié par cette action."
+        },
+        { status: 403 }
+      );
+    }
+
     if (profil.statut === "Publie") {
       return Response.json(
         { erreur: "Ce profil est déjà publié." },
