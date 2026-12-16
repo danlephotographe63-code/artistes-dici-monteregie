@@ -73,6 +73,11 @@ button:hover {
   background: #f0cf62;
 }
 
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 #message {
   margin-top: 15px;
   color: #f0cf62;
@@ -85,6 +90,24 @@ button:hover {
 .candidature {
   border-top: 1px solid #555;
   padding: 18px 0;
+}
+
+.candidature h3 {
+  color: #d4af37;
+}
+
+.statut {
+  color: #f0cf62;
+  font-weight: bold;
+}
+
+.bouton-publier {
+  background: #4caf50;
+  color: white;
+}
+
+.bouton-publier:hover {
+  background: #66bb6a;
 }
 
 .retour {
@@ -119,7 +142,7 @@ button:hover {
 
 <section class="panel" id="dashboard">
   <h2>Tableau de bord</h2>
-  <p>Gestion des candidatures reçues.</p>
+  <p>Gestion des candidatures reçues et publication des artistes.</p>
 
   <div id="liste">
     Chargement des candidatures...
@@ -192,38 +215,54 @@ async function chargerCandidatures() {
     }
 
     data.forEach(item => {
-  const bloc = document.createElement("div");
-  bloc.className = "candidature";
+      const bloc = document.createElement("div");
+      bloc.className = "candidature";
 
-  const titre = document.createElement("h3");
-  titre.textContent = item.nom || "";
+      const titre = document.createElement("h3");
+      titre.textContent = item.nom || "";
 
-  const details = document.createElement("p");
-  details.textContent =
-    "Discipline : " + (item.discipline || "") +
-    " | Municipalité : " + (item.municipalite || "") +
-    " | Statut : " + (item.statut || "");
+      const details = document.createElement("p");
+      details.textContent =
+        "Discipline : " + (item.discipline || "") +
+        " | Municipalité : " + (item.municipalite || "");
 
-  const accepter = document.createElement("button");
-  accepter.textContent = "Accepter";
-  accepter.onclick = () => modifierStatut(item.id, "Acceptée");
+      const statut = document.createElement("p");
+      statut.className = "statut";
+      statut.textContent = "Statut : " + (item.statut || "");
 
-  const refuser = document.createElement("button");
-  refuser.textContent = "Refuser";
-  refuser.onclick = () => modifierStatut(item.id, "Refusée");
+      bloc.append(titre, details, statut);
 
-  const attente = document.createElement("button");
-  attente.textContent = "Remettre en attente";
-  attente.onclick = () => modifierStatut(item.id, "En attente");
+      const accepter = document.createElement("button");
+      accepter.textContent = "Accepter";
+      accepter.onclick = () => modifierStatut(item.id, "Acceptée");
 
-  bloc.append(titre, details, accepter, refuser, attente);
-  liste.appendChild(bloc);
-});
+      const refuser = document.createElement("button");
+      refuser.textContent = "Refuser";
+      refuser.onclick = () => modifierStatut(item.id, "Refusée");
+
+      const attente = document.createElement("button");
+      attente.textContent = "Remettre en attente";
+      attente.onclick = () => modifierStatut(item.id, "En attente");
+
+      bloc.append(accepter, refuser, attente);
+
+      if (item.statut === "Acceptée") {
+        const publier = document.createElement("button");
+        publier.textContent = "Publier cet artiste";
+        publier.className = "bouton-publier";
+        publier.onclick = () => publierArtiste(item.id);
+
+        bloc.appendChild(publier);
+      }
+
+      liste.appendChild(bloc);
+    });
 
   } catch (error) {
     liste.textContent = "Erreur de chargement.";
   }
 }
+
 async function modifierStatut(id, statut) {
   try {
     const response = await fetch("/api/admin/statut", {
@@ -245,6 +284,36 @@ async function modifierStatut(id, statut) {
     alert("Erreur de communication avec le serveur.");
   }
 }
+
+async function publierArtiste(id) {
+  if (!confirm("Voulez-vous vraiment publier le profil de cet artiste ?")) {
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/admin/publier", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ id })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Impossible de publier cet artiste.");
+      return;
+    }
+
+    alert("Le profil de l'artiste est maintenant publié !");
+    await chargerCandidatures();
+
+  } catch (error) {
+    alert("Erreur de communication avec le serveur.");
+  }
+}
+
 async function deconnecter() {
   await fetch("/api/admin/logout", {
     method: "POST"
