@@ -78,12 +78,12 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const candidature = await env.DB.prepare(
-      `SELECT nom, discipline, municipalite, presentation,
-              site_web, description_oeuvres, contact_public
-       FROM candidatures
-       WHERE id = ?`
-    ).bind(id).first();
+    const candidature = await env.DB.prepare(`
+      SELECT nom, discipline, municipalite, presentation,
+             site_web, description_oeuvres, contact_public
+      FROM candidatures
+      WHERE id = ?
+    `).bind(id).first();
 
     if (!candidature) {
       return Response.json(
@@ -92,26 +92,23 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    await env.DB.prepare(
-      "UPDATE candidatures SET statut = ? WHERE id = ?"
-    ).bind(statut, id).run();
-
     if (statut === "Acceptée") {
-      await env.DB.prepare(
-        `INSERT INTO artistes
-         (nom, discipline, municipalite, presentation, site_web,
-          description_oeuvres, contact_public, statut, candidature_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'Publie', ?)
-         ON CONFLICT(candidature_id) DO UPDATE SET
-           nom = excluded.nom,
-           discipline = excluded.discipline,
-           municipalite = excluded.municipalite,
-           presentation = excluded.presentation,
-           site_web = excluded.site_web,
-           description_oeuvres = excluded.description_oeuvres,
-           contact_public = excluded.contact_public,
-           statut = 'Publie'`
-      ).bind(
+      await env.DB.prepare(`
+        INSERT INTO artistes (
+          nom, discipline, municipalite, presentation,
+          site_web, description_oeuvres, contact_public,
+          statut, candidature_id
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'Masqué', ?)
+        ON CONFLICT(candidature_id) DO UPDATE SET
+          nom = excluded.nom,
+          discipline = excluded.discipline,
+          municipalite = excluded.municipalite,
+          presentation = excluded.presentation,
+          site_web = excluded.site_web,
+          description_oeuvres = excluded.description_oeuvres,
+          contact_public = excluded.contact_public
+      `).bind(
         candidature.nom,
         candidature.discipline,
         candidature.municipalite,
@@ -122,13 +119,21 @@ export async function onRequestPost({ request, env }) {
         id
       ).run();
     } else {
-      await env.DB.prepare(
-        "UPDATE artistes SET statut = 'Masqué' WHERE candidature_id = ?"
-      ).bind(id).run();
+      await env.DB.prepare(`
+        UPDATE artistes
+        SET statut = 'Masqué'
+        WHERE candidature_id = ?
+      `).bind(id).run();
     }
 
+    await env.DB.prepare(
+      "UPDATE candidatures SET statut = ? WHERE id = ?"
+    ).bind(statut, id).run();
+
     return Response.json({
-      message: "Statut modifié et publication traitée avec succès."
+      message: statut === "Acceptée"
+        ? "Candidature acceptée. Le profil est conservé masqué jusqu'à sa publication."
+        : "Statut modifié avec succès."
     });
 
   } catch (error) {
