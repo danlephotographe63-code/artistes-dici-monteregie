@@ -74,7 +74,7 @@ button:hover {
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -101,6 +101,19 @@ button:disabled {
   font-weight: bold;
 }
 
+.statut-profil {
+  color: #ddd;
+  font-weight: bold;
+}
+
+.profil-publie {
+  color: #69c779;
+}
+
+.profil-masque {
+  color: #f0cf62;
+}
+
 .bouton-publier {
   background: #4caf50;
   color: white;
@@ -110,10 +123,31 @@ button:disabled {
   background: #66bb6a;
 }
 
+.protection {
+  color: #aaa;
+  font-size: 13px;
+  font-style: italic;
+  margin-top: 10px;
+}
+
 .retour {
   display: inline-block;
   color: #d4af37;
   margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    margin: 25px auto;
+  }
+
+  .panel {
+    padding: 18px;
+  }
 }
 </style>
 </head>
@@ -157,9 +191,7 @@ button:disabled {
   </button>
 </section>
 
-<a class="retour" href="index.html">
-  Retour au site
-</a>
+<a class="retour" href="index.html">Retour au site</a>
 
 </div>
 
@@ -167,6 +199,11 @@ button:disabled {
 async function connecter() {
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
+
+  if (!password) {
+    message.textContent = "Veuillez entrer votre mot de passe.";
+    return;
+  }
 
   message.textContent = "Vérification en cours...";
 
@@ -193,6 +230,12 @@ async function connecter() {
     message.textContent = "Erreur de connexion au serveur.";
   }
 }
+
+document.getElementById("password").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    connecter();
+  }
+});
 
 async function chargerCandidatures() {
   const liste = document.getElementById("liste");
@@ -228,31 +271,62 @@ async function chargerCandidatures() {
 
       const statut = document.createElement("p");
       statut.className = "statut";
-      statut.textContent = "Statut : " + (item.statut || "");
+      statut.textContent =
+        "Statut de la candidature : " + (item.statut || "");
 
-      bloc.append(titre, details, statut);
+      const statutProfil = document.createElement("p");
+      statutProfil.className = "statut-profil";
+
+      if (item.statut_profil === "Publie") {
+        statutProfil.textContent = "Statut du profil : Publié";
+        statutProfil.classList.add("profil-publie");
+      } else if (item.statut_profil === "Masqué") {
+        statutProfil.textContent = "Statut du profil : Masqué";
+        statutProfil.classList.add("profil-masque");
+      } else {
+        statutProfil.textContent = "Statut du profil : Aucun profil créé";
+      }
+
+      bloc.append(titre, details, statut, statutProfil);
+
+      const profilDejaPublie = item.statut_profil === "Publie";
 
       const accepter = document.createElement("button");
       accepter.textContent = "Accepter";
+      accepter.disabled = profilDejaPublie;
       accepter.onclick = () => modifierStatut(item.id, "Acceptée");
 
       const refuser = document.createElement("button");
       refuser.textContent = "Refuser";
+      refuser.disabled = profilDejaPublie;
       refuser.onclick = () => modifierStatut(item.id, "Refusée");
 
       const attente = document.createElement("button");
       attente.textContent = "Remettre en attente";
+      attente.disabled = profilDejaPublie;
       attente.onclick = () => modifierStatut(item.id, "En attente");
 
       bloc.append(accepter, refuser, attente);
 
-      if (item.statut === "Acceptée") {
+      if (
+        item.statut === "Acceptée" &&
+        item.artiste_id &&
+        item.statut_profil === "Masqué"
+      ) {
         const publier = document.createElement("button");
         publier.textContent = "Publier cet artiste";
         publier.className = "bouton-publier";
         publier.onclick = () => publierArtiste(item.id);
 
         bloc.appendChild(publier);
+      }
+
+      if (profilDejaPublie) {
+        const protection = document.createElement("p");
+        protection.className = "protection";
+        protection.textContent =
+          "Ce profil est déjà publié. Les changements de statut sont protégés.";
+        bloc.appendChild(protection);
       }
 
       liste.appendChild(bloc);
@@ -264,6 +338,12 @@ async function chargerCandidatures() {
 }
 
 async function modifierStatut(id, statut) {
+  const confirmation = confirm(
+    "Voulez-vous vraiment changer le statut de cette candidature ?"
+  );
+
+  if (!confirmation) return;
+
   try {
     const response = await fetch("/api/admin/statut", {
       method: "POST",
