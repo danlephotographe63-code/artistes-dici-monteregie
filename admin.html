@@ -234,8 +234,9 @@ async function chargerCandidatures() {
       actions.className = "actions";
 
       const publie = item.statut_profil === "Publie";
+      const profilProtege = PROFILS_PROTEGES.includes(Number(item.artiste_id));
 
-      if (!publie) {
+      if (!publie && !profilProtege) {
         actions.append(
           creerBouton("Accepter", () => modifierStatut(item.id, "Acceptée")),
           creerBouton("Refuser", () => modifierStatut(item.id, "Refusée")),
@@ -243,20 +244,27 @@ async function chargerCandidatures() {
         );
       }
 
-      if (item.statut === "Acceptée" && item.artiste_id &&
+      if (!profilProtege &&
+          item.statut === "Acceptée" &&
+          item.artiste_id &&
           item.statut_profil === "Masqué") {
         actions.appendChild(
           creerBouton("Publier cet artiste", () => publierArtiste(item.id), "vert")
         );
       }
 
-      if (item.statut === "Refusée" && !item.artiste_id) {
+      if (!profilProtege && item.statut === "Refusée" && !item.artiste_id) {
         actions.appendChild(
           creerBouton("Supprimer la candidature", () => supprimerCandidature(item.id), "rouge")
         );
       }
 
-      if (publie) {
+      if (profilProtege) {
+        const note = document.createElement("p");
+        note.className = "protege";
+        note.textContent = "Candidature liée à un profil protégé : aucune action disponible.";
+        bloc.appendChild(note);
+      } else if (publie) {
         const note = document.createElement("p");
         note.className = "protege";
         note.textContent = "Profil publié : les changements de candidature sont désactivés.";
