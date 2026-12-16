@@ -73,13 +73,14 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  if (![ "Masqué", "Publie" ].includes(statut)) {
+  if (!["Masqué", "Publie"].includes(statut)) {
     return Response.json(
       { erreur: "Statut non autorisé." },
       { status: 400 }
     );
   }
 
+  // Protection des deux profils personnels
   if ([1, 3].includes(id)) {
     return Response.json(
       { erreur: "Ce profil est protégé contre les modifications." },
@@ -88,6 +89,43 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
+    // Vérifier que l'artiste existe et retrouver sa candidature
+    const artiste = await env.DB.prepare(`
+      SELECT id, candidature_id, statut
+      FROM artistes
+      WHERE id = ?
+    `).bind(id).first();
+
+    if (!artiste) {
+      return Response.json(
+        { erreur: "Artiste introuvable." },
+        { status: 404 }
+      );
+    }
+
+    // Avant toute publication, vérifier la candidature associée
+    if (statut === "Publie") {
+      if (!artiste.candidature_id) {
+        return Response.json(
+          { erreur: "Publication refusée : aucune candidature associée." },
+          { status: 403 }
+        );
+      }
+
+      const candidature = await env.DB.prepare(`
+        SELECT statut
+        FROM candidatures
+        WHERE id = ?
+      `).bind(artiste.candidature_id).first();
+
+      if (!candidature || candidature.statut !== "Acceptée") {
+        return Response.json(
+          { erreur: "Publication refusée : la candidature doit être acceptée." },
+          { status: 403 }
+        );
+      }
+    }
+
     const resultat = await env.DB.prepare(`
       UPDATE artistes
       SET statut = ?
