@@ -6,9 +6,15 @@ async function verifierSession(request, secret) {
   if (!match) return false;
 
   try {
-    const [expiration, signature] = decodeURIComponent(match[1]).split(".");
+    const [expiration, signature] =
+      decodeURIComponent(match[1]).split(".");
 
-    if (!expiration || !signature || Date.now() > Number(expiration)) {
+    if (
+      !expiration ||
+      !signature ||
+      !Number.isFinite(Number(expiration)) ||
+      Date.now() > Number(expiration)
+    ) {
       return false;
     }
 
@@ -24,7 +30,10 @@ async function verifierSession(request, secret) {
 
     const base64 = signature.replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-    const bytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+    const bytes = Uint8Array.from(
+      atob(padded),
+      c => c.charCodeAt(0)
+    );
 
     return await crypto.subtle.verify(
       "HMAC",
@@ -59,6 +68,17 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return Response.json(
       { erreur: "Données JSON invalides." },
+      { status: 400 }
+    );
+  }
+
+  if (
+    !donnees ||
+    typeof donnees !== "object" ||
+    Array.isArray(donnees)
+  ) {
+    return Response.json(
+      { erreur: "Format des données invalide." },
       { status: 400 }
     );
   }
@@ -113,7 +133,6 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  // Seulement les trois disciplines autorisées.
   const disciplines = [
     "photographie",
     "peinture",
