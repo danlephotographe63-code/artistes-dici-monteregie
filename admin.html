@@ -65,7 +65,11 @@ button.gris { background: #555; color: white; }
 #message { color: #f0cf62; }
 #dashboard { display: none; }
 
-.section { border-top: 1px solid #8a7130; padding-top: 18px; margin-top: 25px; }
+.section {
+  border-top: 1px solid #8a7130;
+  padding-top: 18px;
+  margin-top: 25px;
+}
 
 .carte {
   border: 1px solid #555;
@@ -382,12 +386,11 @@ function afficherEdition(artiste, bloc) {
 
     if (cle === "discipline") {
       champ = document.createElement("select");
+
       [
         ["photographie", "Photographie"],
         ["peinture", "Peinture et dessin"],
-        ["sculpture", "Sculpture et artisanat"],
-        ["numerique", "Arts numériques"],
-        ["autres", "Autres disciplines"]
+        ["numerique", "Arts numériques"]
       ].forEach(([v, t]) => {
         const option = document.createElement("option");
         option.value = v;
