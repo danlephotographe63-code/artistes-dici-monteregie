@@ -8,7 +8,12 @@ async function verifierSession(request, secret) {
   try {
     const [expiration, signature] = decodeURIComponent(match[1]).split(".");
 
-    if (!expiration || !signature || Date.now() > Number(expiration)) {
+    if (
+      !expiration ||
+      !signature ||
+      !Number.isFinite(Number(expiration)) ||
+      Date.now() > Number(expiration)
+    ) {
       return false;
     }
 
@@ -63,12 +68,20 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return Response.json(
+      { erreur: "Les données soumises sont invalides." },
+      { status: 400 }
+    );
+  }
+
   const id = Number(data.id);
   const statut = data.statut;
 
   if (
-    !Number.isInteger(id) ||
+    !Number.isSafeInteger(id) ||
     id < 1 ||
+    typeof statut !== "string" ||
     !["En attente", "Acceptée", "Refusée"].includes(statut)
   ) {
     return Response.json(
@@ -89,6 +102,21 @@ export async function onRequestPost({ request, env }) {
       return Response.json(
         { erreur: "Candidature introuvable." },
         { status: 404 }
+      );
+    }
+
+    const profil = await env.DB.prepare(`
+      SELECT id, statut
+      FROM artistes
+      WHERE candidature_id = ?
+    `).bind(id).first();
+
+    if (profil && profil.statut === "Publie") {
+      return Response.json(
+        {
+          erreur: "Ce profil est déjà publié. Son statut ne peut pas être modifié ici."
+        },
+        { status: 409 }
       );
     }
 
@@ -118,11 +146,12 @@ export async function onRequestPost({ request, env }) {
         candidature.contact_public,
         id
       ).run();
-    } else {
+    } else if (profil) {
       await env.DB.prepare(`
         UPDATE artistes
         SET statut = 'Masqué'
         WHERE candidature_id = ?
+          AND statut != 'Publie'
       `).bind(id).run();
     }
 
@@ -132,7 +161,7 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json({
       message: statut === "Acceptée"
-        ? "Candidature acceptée. Le profil est conservé masqué jusqu'à sa publication."
+        ? "Candidature acceptée. Le profil reste masqué jusqu'à sa publication."
         : "Statut modifié avec succès."
     });
 
