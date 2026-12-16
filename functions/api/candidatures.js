@@ -1,8 +1,23 @@
 
 export async function onRequestPost({ request, env }) {
   try {
+    if (!env.DB) {
+      return Response.json(
+        { erreur: "La base de données est indisponible." },
+        { status: 500 }
+      );
+    }
+
     const data = await request.json();
 
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return Response.json(
+        { erreur: "Les renseignements soumis sont invalides." },
+        { status: 400 }
+      );
+    }
+
+    // Vérification des champs obligatoires.
     const champs = [
       "nom",
       "courriel",
@@ -12,7 +27,10 @@ export async function onRequestPost({ request, env }) {
     ];
 
     for (const champ of champs) {
-      if (!data[champ] || !String(data[champ]).trim()) {
+      if (
+        typeof data[champ] !== "string" ||
+        !data[champ].trim()
+      ) {
         return Response.json(
           { erreur: `Le champ ${champ} est obligatoire.` },
           { status: 400 }
@@ -20,7 +38,39 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    // Vérification obligatoire du consentement
+    const nom = data.nom.trim();
+    const courriel = data.courriel.trim();
+    const discipline = data.discipline.trim();
+    const municipalite = data.municipalite.trim();
+    const presentation = data.presentation.trim();
+
+    // Vérification du format du courriel.
+    const formatCourriel = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!formatCourriel.test(courriel)) {
+      return Response.json(
+        { erreur: "Veuillez fournir une adresse courriel valide." },
+        { status: 400 }
+      );
+    }
+
+    // Seules les cinq disciplines officielles sont acceptées.
+    const disciplinesAutorisees = [
+      "photographie",
+      "peinture",
+      "sculpture",
+      "numerique",
+      "autres"
+    ];
+
+    if (!disciplinesAutorisees.includes(discipline)) {
+      return Response.json(
+        { erreur: "La discipline sélectionnée n'est pas autorisée." },
+        { status: 400 }
+      );
+    }
+
+    // Vérification du consentement obligatoire.
     if (data.autorisation !== "oui") {
       return Response.json(
         { erreur: "Vous devez accepter les conditions avant de soumettre votre candidature." },
@@ -28,6 +78,40 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Vérification du choix de contact public.
+    const contactsAutorises = [
+      "",
+      "Courriel",
+      "Site Web",
+      "Facebook",
+      "Instagram",
+      "Aucun"
+    ];
+
+    const contactPublic = typeof data.contact_public === "string"
+      ? data.contact_public.trim()
+      : "";
+
+    if (!contactsAutorises.includes(contactPublic)) {
+      return Response.json(
+        { erreur: "Le choix de contact public est invalide." },
+        { status: 400 }
+      );
+    }
+
+    // Nettoyage des champs facultatifs.
+    const siteWeb = typeof data.site_web === "string"
+      ? data.site_web.trim() || null
+      : null;
+
+    const descriptionOeuvres =
+      typeof data.description_oeuvres === "string"
+        ? data.description_oeuvres.trim() || null
+        : null;
+
+    // Enregistrement de la candidature seulement.
+    // Le statut demeure « En attente » par défaut dans D1.
+    // Aucun profil public n'est créé ou publié ici.
     await env.DB.prepare(`
       INSERT INTO candidatures (
         nom,
@@ -41,14 +125,14 @@ export async function onRequestPost({ request, env }) {
       )
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
-      String(data.nom).trim(),
-      String(data.courriel).trim(),
-      String(data.discipline).trim(),
-      String(data.municipalite).trim(),
-      String(data.presentation).trim(),
-      data.site_web || null,
-      data.description_oeuvres || null,
-      data.contact_public || null
+      nom,
+      courriel,
+      discipline,
+      municipalite,
+      presentation,
+      siteWeb,
+      descriptionOeuvres,
+      contactPublic || null
     ).run();
 
     return Response.json(
