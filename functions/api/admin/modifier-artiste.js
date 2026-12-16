@@ -72,6 +72,14 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
+  // Protection des profils existants ID 1 et ID 3
+  if ([1, 3].includes(id)) {
+    return Response.json(
+      { erreur: "Ce profil est protégé contre les modifications." },
+      { status: 403 }
+    );
+  }
+
   const champs = [
     "nom",
     "discipline",
