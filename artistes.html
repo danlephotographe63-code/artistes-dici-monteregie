@@ -487,41 +487,58 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  // Filtrer les artistes selon la catégorie choisie.
-  filtres.forEach(function (filtre) {
+  // Appliquer un filtre, qu'il soit choisi par clic ou dans l'adresse URL.
+  function filtrerPar(discipline, defiler = true) {
+    const filtre = Array.from(filtres).find(function (element) {
+      return element.dataset.filtre === discipline;
+    });
 
-    filtre.addEventListener("click", function () {
+    if (!filtre) {
+      afficherTous();
+      return;
+    }
 
-      const discipline = filtre.dataset.filtre;
-      let resultat = 0;
+    let resultat = 0;
 
-      filtres.forEach(function (element) {
-        element.classList.remove("active");
-      });
+    filtres.forEach(function (element) {
+      element.classList.remove("active");
+    });
 
-      filtre.classList.add("active");
+    filtre.classList.add("active");
 
-      liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+    liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+      const correspond = artiste.dataset.discipline === discipline;
+      artiste.style.display = correspond ? "block" : "none";
 
-        const correspond =
-          artiste.dataset.discipline === discipline;
+      if (correspond) {
+        resultat++;
+      }
+    });
 
-        artiste.style.display = correspond ? "block" : "none";
+    message.style.display = resultat === 0 ? "block" : "none";
 
-        if (correspond) {
-          resultat++;
-        }
-      });
-
-      message.style.display = resultat === 0 ? "block" : "none";
-
+    if (defiler) {
       document.querySelector(".section-artistes").scrollIntoView({
         behavior: "smooth",
         block: "start"
       });
+    }
+  }
 
+  // Les cinq catégories permises dans le répertoire.
+  const disciplinesValides = [
+    "photographie",
+    "peintureetdessin",
+    "sculptureetartisanat",
+    "artsnumeriques",
+    "autresdisciplines"
+  ];
+
+  // Les boutons de discipline utilisent la même fonction de filtrage.
+  filtres.forEach(function (filtre) {
+    filtre.addEventListener("click", function () {
+      filtrerPar(filtre.dataset.filtre);
     });
-
   });
 
   boutonTous.addEventListener("click", afficherTous);
@@ -640,6 +657,20 @@ document.addEventListener("DOMContentLoaded", async function () {
       "Chargement des artistes impossible :",
       error
     );
+  }
+
+  // Si une discipline est indiquée dans l'adresse, l'afficher automatiquement.
+  // Exemple : artistes.html?discipline=photographie
+  const disciplineDemandee = new URLSearchParams(window.location.search).get("discipline");
+
+  if (disciplinesValides.includes(disciplineDemandee)) {
+    filtrerPar(disciplineDemandee, false);
+    document.querySelector(".section-artistes").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  } else {
+    afficherTous();
   }
 
 });
