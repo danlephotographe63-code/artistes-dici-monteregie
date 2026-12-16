@@ -92,7 +92,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const candidature = await env.DB.prepare(`
-      SELECT nom, discipline, municipalite, presentation,
+      SELECT id, nom, discipline, municipalite, presentation,
              site_web, description_oeuvres, contact_public
       FROM candidatures
       WHERE id = ?
@@ -110,6 +110,17 @@ export async function onRequestPost({ request, env }) {
       FROM artistes
       WHERE candidature_id = ?
     `).bind(id).first();
+
+    // Protection permanente des profils personnels ID 1 et ID 3,
+    // qu'ils soient publiés ou masqués.
+    if (profil && [1, 3].includes(profil.id)) {
+      return Response.json(
+        {
+          erreur: "Cette candidature est protégée. Le profil associé ne peut pas être modifié."
+        },
+        { status: 403 }
+      );
+    }
 
     if (profil && profil.statut === "Publie") {
       return Response.json(
@@ -146,6 +157,7 @@ export async function onRequestPost({ request, env }) {
         candidature.contact_public,
         id
       ).run();
+
     } else if (profil) {
       await env.DB.prepare(`
         UPDATE artistes
@@ -160,6 +172,7 @@ export async function onRequestPost({ request, env }) {
     ).bind(statut, id).run();
 
     return Response.json({
+      succes: true,
       message: statut === "Acceptée"
         ? "Candidature acceptée. Le profil reste masqué jusqu'à sa publication."
         : "Statut modifié avec succès."
