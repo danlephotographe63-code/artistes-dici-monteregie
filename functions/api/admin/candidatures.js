@@ -6,9 +6,15 @@ async function verifierSession(request, secret) {
   if (!match) return false;
 
   try {
-    const [expiration, signature] = decodeURIComponent(match[1]).split(".");
+    const [expiration, signature] =
+      decodeURIComponent(match[1]).split(".");
 
-    if (!expiration || !signature || Date.now() > Number(expiration)) {
+    if (
+      !expiration ||
+      !signature ||
+      !Number.isFinite(Number(expiration)) ||
+      Date.now() > Number(expiration)
+    ) {
       return false;
     }
 
@@ -24,7 +30,10 @@ async function verifierSession(request, secret) {
 
     const base64 = signature.replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-    const bytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+    const bytes = Uint8Array.from(
+      atob(padded),
+      c => c.charCodeAt(0)
+    );
 
     return await crypto.subtle.verify(
       "HMAC",
@@ -66,11 +75,21 @@ export async function onRequestGet({ request, env }) {
         c.contact_public,
         c.statut,
         c.date_reception,
-        a.id AS artiste_id,
-        a.statut AS statut_profil
+        (
+          SELECT a.id
+          FROM artistes a
+          WHERE a.candidature_id = c.id
+          ORDER BY a.id ASC
+          LIMIT 1
+        ) AS artiste_id,
+        (
+          SELECT a.statut
+          FROM artistes a
+          WHERE a.candidature_id = c.id
+          ORDER BY a.id ASC
+          LIMIT 1
+        ) AS statut_profil
       FROM candidatures c
-      LEFT JOIN artistes a
-        ON a.candidature_id = c.id
       ORDER BY c.id DESC
     `).all();
 
