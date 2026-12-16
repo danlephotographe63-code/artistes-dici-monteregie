@@ -7,9 +7,7 @@
 <title>Administration | Artistes d'ici – Montérégie</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -19,47 +17,35 @@ body {
   font-family: Arial, sans-serif;
 }
 
-.container {
-  max-width: 950px;
-  margin: 50px auto;
-}
+.container { max-width: 1100px; margin: 40px auto; }
 
-h1 {
-  color: #d4af37;
-  text-align: center;
-}
-
-.subtitle {
-  text-align: center;
-  color: #ccc;
-  margin-bottom: 35px;
-}
+h1, h2 { color: #d4af37; }
+h1 { text-align: center; }
+.subtitle { text-align: center; color: #ccc; margin-bottom: 30px; }
 
 .panel {
   background: #1c1c1c;
   border: 1px solid #a88932;
   border-radius: 10px;
-  padding: 25px;
-  margin-bottom: 20px;
+  padding: 22px;
+  margin-bottom: 22px;
 }
 
-h2 {
-  color: #d4af37;
-}
-
-input, button {
+input, textarea, select, button {
   width: 100%;
-  padding: 13px;
-  margin-top: 12px;
+  padding: 12px;
+  margin-top: 10px;
   border-radius: 6px;
-  font-size: 16px;
+  font-size: 15px;
 }
 
-input {
+input, textarea, select {
   background: #292929;
   border: 1px solid #777;
   color: white;
 }
+
+textarea { min-height: 110px; resize: vertical; }
 
 button {
   background: #d4af37;
@@ -69,85 +55,53 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: #f0cf62;
+button:hover { background: #f0cf62; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+button.vert { background: #4caf50; color: white; }
+button.rouge { background: #a93232; color: white; }
+button.gris { background: #555; color: white; }
+
+#message { color: #f0cf62; }
+#dashboard { display: none; }
+
+.section { border-top: 1px solid #8a7130; padding-top: 18px; margin-top: 25px; }
+
+.carte {
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 15px 0;
+  background: #222;
 }
 
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.carte h3 { color: #d4af37; margin-top: 0; }
+.statut { font-weight: bold; color: #f0cf62; }
+.publie { color: #69c779; }
+.protege { color: #aaa; font-size: 13px; font-style: italic; }
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
 }
 
-#message {
-  margin-top: 15px;
-  color: #f0cf62;
-}
+.actions button { margin-top: 5px; }
 
-#dashboard {
+.formulaire-edition {
   display: none;
+  border: 1px solid #d4af37;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 8px;
 }
 
-.candidature {
-  border-top: 1px solid #555;
-  padding: 18px 0;
-}
-
-.candidature h3 {
-  color: #d4af37;
-}
-
-.statut {
-  color: #f0cf62;
-  font-weight: bold;
-}
-
-.statut-profil {
-  color: #ddd;
-  font-weight: bold;
-}
-
-.profil-publie {
-  color: #69c779;
-}
-
-.profil-masque {
-  color: #f0cf62;
-}
-
-.bouton-publier {
-  background: #4caf50;
-  color: white;
-}
-
-.bouton-publier:hover {
-  background: #66bb6a;
-}
-
-.protection {
-  color: #aaa;
-  font-size: 13px;
-  font-style: italic;
-  margin-top: 10px;
-}
-
-.retour {
-  display: inline-block;
-  color: #d4af37;
-  margin-top: 20px;
-}
+.retour { display: inline-block; color: #d4af37; margin-top: 20px; }
 
 @media (max-width: 600px) {
-  body {
-    padding: 12px;
-  }
-
-  .container {
-    margin: 25px auto;
-  }
-
-  .panel {
-    padding: 18px;
-  }
+  body { padding: 12px; }
+  .container { margin: 20px auto; }
+  .panel { padding: 15px; }
 }
 </style>
 </head>
@@ -161,41 +115,38 @@ button:disabled {
 <section class="panel" id="connexion">
   <h2>Accès administrateur</h2>
   <p>Veuillez entrer votre mot de passe.</p>
-
-  <input
-    type="password"
-    id="password"
+  <input type="password" id="password"
     placeholder="Mot de passe administrateur"
-    autocomplete="current-password"
-  >
-
+    autocomplete="current-password">
   <button onclick="connecter()">Se connecter</button>
-
   <p id="message"></p>
 </section>
 
 <section class="panel" id="dashboard">
   <h2>Tableau de bord</h2>
-  <p>Gestion des candidatures reçues et publication des artistes.</p>
 
-  <div id="liste">
-    Chargement des candidatures...
+  <div class="section">
+    <h2>Candidatures reçues</h2>
+    <div id="listeCandidatures">Chargement...</div>
+    <button onclick="chargerCandidatures()">Actualiser les candidatures</button>
   </div>
 
-  <button onclick="chargerCandidatures()">
-    Actualiser les candidatures
-  </button>
+  <div class="section">
+    <h2>Gestion des artistes</h2>
+    <p>Profils publiés et masqués.</p>
+    <div id="listeArtistes">Chargement...</div>
+    <button onclick="chargerArtistes()">Actualiser les artistes</button>
+  </div>
 
-  <button onclick="deconnecter()">
-    Fermer la session
-  </button>
+  <button class="gris" onclick="deconnecter()">Fermer la session</button>
 </section>
 
 <a class="retour" href="index.html">Retour au site</a>
-
 </div>
 
 <script>
+const PROFILS_PROTEGES = [1, 3];
+
 async function connecter() {
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
@@ -210,9 +161,7 @@ async function connecter() {
   try {
     const response = await fetch("/api/admin/login", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password })
     });
 
@@ -224,21 +173,18 @@ async function connecter() {
     document.getElementById("connexion").style.display = "none";
     document.getElementById("dashboard").style.display = "block";
 
-    await chargerCandidatures();
-
-  } catch (error) {
+    await Promise.all([chargerCandidatures(), chargerArtistes()]);
+  } catch {
     message.textContent = "Erreur de connexion au serveur.";
   }
 }
 
 document.getElementById("password").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    connecter();
-  }
+  if (event.key === "Enter") connecter();
 });
 
 async function chargerCandidatures() {
-  const liste = document.getElementById("liste");
+  const liste = document.getElementById("listeCandidatures");
   liste.textContent = "Chargement...";
 
   try {
@@ -259,7 +205,7 @@ async function chargerCandidatures() {
 
     data.forEach(item => {
       const bloc = document.createElement("div");
-      bloc.className = "candidature";
+      bloc.className = "carte";
 
       const titre = document.createElement("h3");
       titre.textContent = item.nom || "";
@@ -271,111 +217,342 @@ async function chargerCandidatures() {
 
       const statut = document.createElement("p");
       statut.className = "statut";
-      statut.textContent =
-        "Statut de la candidature : " + (item.statut || "");
+      statut.textContent = "Candidature : " + (item.statut || "");
 
-      const statutProfil = document.createElement("p");
-      statutProfil.className = "statut-profil";
+      const profil = document.createElement("p");
+      profil.textContent = item.statut_profil
+        ? "Profil associé : " + item.statut_profil
+        : "Aucun profil associé";
 
-      if (item.statut_profil === "Publie") {
-        statutProfil.textContent = "Statut du profil : Publié";
-        statutProfil.classList.add("profil-publie");
-      } else if (item.statut_profil === "Masqué") {
-        statutProfil.textContent = "Statut du profil : Masqué";
-        statutProfil.classList.add("profil-masque");
-      } else {
-        statutProfil.textContent = "Statut du profil : Aucun profil créé";
+      bloc.append(titre, details, statut, profil);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const publie = item.statut_profil === "Publie";
+
+      if (!publie) {
+        actions.append(
+          creerBouton("Accepter", () => modifierStatut(item.id, "Acceptée")),
+          creerBouton("Refuser", () => modifierStatut(item.id, "Refusée")),
+          creerBouton("Remettre en attente", () => modifierStatut(item.id, "En attente"))
+        );
       }
 
-      bloc.append(titre, details, statut, statutProfil);
-
-      const profilDejaPublie = item.statut_profil === "Publie";
-
-      const accepter = document.createElement("button");
-      accepter.textContent = "Accepter";
-      accepter.disabled = profilDejaPublie;
-      accepter.onclick = () => modifierStatut(item.id, "Acceptée");
-
-      const refuser = document.createElement("button");
-      refuser.textContent = "Refuser";
-      refuser.disabled = profilDejaPublie;
-      refuser.onclick = () => modifierStatut(item.id, "Refusée");
-
-      const attente = document.createElement("button");
-      attente.textContent = "Remettre en attente";
-      attente.disabled = profilDejaPublie;
-      attente.onclick = () => modifierStatut(item.id, "En attente");
-
-      bloc.append(accepter, refuser, attente);
-
-      if (
-        item.statut === "Acceptée" &&
-        item.artiste_id &&
-        item.statut_profil === "Masqué"
-      ) {
-        const publier = document.createElement("button");
-        publier.textContent = "Publier cet artiste";
-        publier.className = "bouton-publier";
-        publier.onclick = () => publierArtiste(item.id);
-
-        bloc.appendChild(publier);
+      if (item.statut === "Acceptée" && item.artiste_id &&
+          item.statut_profil === "Masqué") {
+        actions.appendChild(
+          creerBouton("Publier cet artiste", () => publierArtiste(item.id), "vert")
+        );
       }
 
-      if (profilDejaPublie) {
-        const protection = document.createElement("p");
-        protection.className = "protection";
-        protection.textContent =
-          "Ce profil est déjà publié. Les changements de statut sont protégés.";
-        bloc.appendChild(protection);
+      if (item.statut === "Refusée" && !item.artiste_id) {
+        actions.appendChild(
+          creerBouton("Supprimer la candidature", () => supprimerCandidature(item.id), "rouge")
+        );
       }
 
+      if (publie) {
+        const note = document.createElement("p");
+        note.className = "protege";
+        note.textContent = "Profil publié : les changements de candidature sont désactivés.";
+        bloc.appendChild(note);
+      }
+
+      bloc.appendChild(actions);
       liste.appendChild(bloc);
     });
+  } catch {
+    liste.textContent = "Erreur de chargement des candidatures.";
+  }
+}
 
-  } catch (error) {
-    liste.textContent = "Erreur de chargement.";
+async function chargerArtistes() {
+  const liste = document.getElementById("listeArtistes");
+  liste.textContent = "Chargement...";
+
+  try {
+    const response = await fetch("/api/admin/artistes-gestion");
+
+    if (!response.ok) {
+      liste.textContent = "Impossible de charger les artistes.";
+      return;
+    }
+
+    const artistes = await response.json();
+    liste.replaceChildren();
+
+    if (!artistes.length) {
+      liste.textContent = "Aucun artiste.";
+      return;
+    }
+
+    artistes.forEach(artiste => {
+      const bloc = document.createElement("div");
+      bloc.className = "carte";
+
+      const titre = document.createElement("h3");
+      titre.textContent = artiste.nom || "";
+
+      const details = document.createElement("p");
+      details.textContent =
+        (artiste.discipline || "") + " — " +
+        (artiste.municipalite || "");
+
+      const statut = document.createElement("p");
+      statut.className = "statut " +
+        (artiste.statut === "Publie" ? "publie" : "");
+      statut.textContent = "Statut : " + artiste.statut;
+
+      bloc.append(titre, details, statut);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const protege = PROFILS_PROTEGES.includes(Number(artiste.id));
+
+      if (protege) {
+        const note = document.createElement("p");
+        note.className = "protege";
+        note.textContent = "Profil protégé : aucune modification depuis ce panneau.";
+        bloc.appendChild(note);
+      } else {
+        actions.appendChild(
+          creerBouton("Modifier", () => afficherEdition(artiste, bloc))
+        );
+
+        const prochainStatut =
+          artiste.statut === "Publie" ? "Masqué" : "Publie";
+
+        actions.appendChild(
+          creerBouton(
+            prochainStatut === "Masqué" ? "Masquer" : "Republier",
+            () => changerStatutArtiste(artiste.id, prochainStatut),
+            "vert"
+          )
+        );
+
+        actions.appendChild(
+          creerBouton("Supprimer le profil", () => supprimerArtiste(artiste.id), "rouge")
+        );
+      }
+
+      bloc.appendChild(actions);
+      liste.appendChild(bloc);
+    });
+  } catch {
+    liste.textContent = "Erreur de chargement des artistes.";
+  }
+}
+
+function creerBouton(texte, action, classe = "") {
+  const bouton = document.createElement("button");
+  bouton.textContent = texte;
+  if (classe) bouton.className = classe;
+  bouton.onclick = action;
+  return bouton;
+}
+
+function afficherEdition(artiste, bloc) {
+  const ancien = bloc.querySelector(".formulaire-edition");
+  if (ancien) ancien.remove();
+
+  const formulaire = document.createElement("div");
+  formulaire.className = "formulaire-edition";
+  formulaire.style.display = "block";
+
+  const champs = [
+    ["nom", "Nom", artiste.nom],
+    ["discipline", "Discipline", artiste.discipline],
+    ["municipalite", "Municipalité", artiste.municipalite],
+    ["presentation", "Présentation", artiste.presentation],
+    ["site_web", "Site Web", artiste.site_web],
+    ["photo", "Adresse de la photo", artiste.photo],
+    ["description_oeuvres", "Description des œuvres", artiste.description_oeuvres],
+    ["contact_public", "Contact public", artiste.contact_public]
+  ];
+
+  const controles = {};
+
+  champs.forEach(([cle, etiquette, valeur]) => {
+    const label = document.createElement("label");
+    label.textContent = etiquette;
+
+    let champ;
+
+    if (cle === "discipline") {
+      champ = document.createElement("select");
+      [
+        ["photographie", "Photographie"],
+        ["peinture", "Peinture et dessin"],
+        ["sculpture", "Sculpture et artisanat"],
+        ["numerique", "Arts numériques"],
+        ["autres", "Autres disciplines"]
+      ].forEach(([v, t]) => {
+        const option = document.createElement("option");
+        option.value = v;
+        option.textContent = t;
+        champ.appendChild(option);
+      });
+    } else if (["presentation", "description_oeuvres"].includes(cle)) {
+      champ = document.createElement("textarea");
+    } else if (cle === "contact_public") {
+      champ = document.createElement("select");
+      ["", "Courriel", "Site Web", "Facebook", "Instagram", "Aucun"].forEach(v => {
+        const option = document.createElement("option");
+        option.value = v;
+        option.textContent = v || "Non précisé";
+        champ.appendChild(option);
+      });
+    } else {
+      champ = document.createElement("input");
+      champ.type = "text";
+    }
+
+    champ.value = valeur || "";
+    champ.id = "edition-" + artiste.id + "-" + cle;
+    controles[cle] = champ;
+    label.appendChild(champ);
+    formulaire.appendChild(label);
+  });
+
+  formulaire.appendChild(creerBouton("Enregistrer les modifications", async () => {
+    const donnees = { id: artiste.id };
+
+    Object.keys(controles).forEach(cle => {
+      donnees[cle] = controles[cle].value;
+    });
+
+    if (!confirm("Enregistrer les modifications de ce profil ?")) return;
+
+    try {
+      const response = await fetch("/api/admin/modifier-artiste", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donnees)
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok) {
+        alert(resultat.erreur || "Modification impossible.");
+        return;
+      }
+
+      alert("Profil modifié.");
+      await chargerArtistes();
+    } catch {
+      alert("Erreur de communication.");
+    }
+  }, "vert"));
+
+  formulaire.appendChild(creerBouton("Annuler", () => formulaire.remove(), "gris"));
+  bloc.appendChild(formulaire);
+}
+
+async function changerStatutArtiste(id, statut) {
+  const action = statut === "Masqué" ? "masquer" : "republier";
+
+  if (!confirm("Voulez-vous vraiment " + action + " ce profil ?")) return;
+
+  try {
+    const response = await fetch("/api/admin/gerer-statut-artiste", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, statut })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Modification impossible.");
+      return;
+    }
+
+    alert("Statut modifié.");
+    await chargerArtistes();
+  } catch {
+    alert("Erreur de communication.");
+  }
+}
+
+async function supprimerArtiste(id) {
+  if (!confirm("ATTENTION : supprimer définitivement ce profil ? Cette action est irréversible.")) return;
+
+  try {
+    const response = await fetch("/api/admin/supprimer-artiste", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Suppression impossible.");
+      return;
+    }
+
+    alert("Profil supprimé. La candidature associée est conservée.");
+    await Promise.all([chargerArtistes(), chargerCandidatures()]);
+  } catch {
+    alert("Erreur de communication.");
+  }
+}
+
+async function supprimerCandidature(id) {
+  if (!confirm("Supprimer définitivement cette candidature refusée ?")) return;
+
+  try {
+    const response = await fetch("/api/admin/supprimer-candidature", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Suppression impossible.");
+      return;
+    }
+
+    alert("Candidature supprimée.");
+    await chargerCandidatures();
+  } catch {
+    alert("Erreur de communication.");
   }
 }
 
 async function modifierStatut(id, statut) {
-  const confirmation = confirm(
-    "Voulez-vous vraiment changer le statut de cette candidature ?"
-  );
-
-  if (!confirmation) return;
+  if (!confirm("Voulez-vous vraiment changer le statut de cette candidature ?")) return;
 
   try {
     const response = await fetch("/api/admin/statut", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, statut })
     });
 
     if (!response.ok) {
-      alert("Impossible de modifier le statut.");
+      const resultat = await response.json();
+      alert(resultat.erreur || "Impossible de modifier le statut.");
       return;
     }
 
-    await chargerCandidatures();
-
-  } catch (error) {
+    await Promise.all([chargerCandidatures(), chargerArtistes()]);
+  } catch {
     alert("Erreur de communication avec le serveur.");
   }
 }
 
 async function publierArtiste(id) {
-  if (!confirm("Voulez-vous vraiment publier le profil de cet artiste ?")) {
-    return;
-  }
+  if (!confirm("Voulez-vous vraiment publier le profil de cet artiste ?")) return;
 
   try {
     const response = await fetch("/api/admin/publier", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id })
     });
 
@@ -387,21 +564,16 @@ async function publierArtiste(id) {
     }
 
     alert("Le profil de l'artiste est maintenant publié !");
-    await chargerCandidatures();
-
-  } catch (error) {
+    await Promise.all([chargerCandidatures(), chargerArtistes()]);
+  } catch {
     alert("Erreur de communication avec le serveur.");
   }
 }
 
 async function deconnecter() {
-  await fetch("/api/admin/logout", {
-    method: "POST"
-  });
-
+  await fetch("/api/admin/logout", { method: "POST" });
   location.reload();
 }
 </script>
-
 </body>
 </html>
