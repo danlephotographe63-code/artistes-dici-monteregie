@@ -24,7 +24,6 @@ async function verifierSession(request, secret) {
 
     const base64 = signature.replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-
     const bytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
 
     return await crypto.subtle.verify(
@@ -39,7 +38,7 @@ async function verifierSession(request, secret) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!env.ADMIN_PASSWORD) {
+  if (!env.ADMIN_PASSWORD || !env.DB) {
     return Response.json(
       { erreur: "Configuration administrateur manquante." },
       { status: 500 }
@@ -56,23 +55,28 @@ export async function onRequestGet({ request, env }) {
   try {
     const result = await env.DB.prepare(`
       SELECT
-        id,
-        nom,
-        courriel,
-        discipline,
-        municipalite,
-        presentation,
-        site_web,
-        description_oeuvres,
-        contact_public,
-        statut,
-        date_reception
-      FROM candidatures
-      ORDER BY id DESC
+        c.id,
+        c.nom,
+        c.courriel,
+        c.discipline,
+        c.municipalite,
+        c.presentation,
+        c.site_web,
+        c.description_oeuvres,
+        c.contact_public,
+        c.statut,
+        c.date_reception,
+        a.id AS artiste_id,
+        a.statut AS statut_profil
+      FROM candidatures c
+      LEFT JOIN artistes a
+        ON a.candidature_id = c.id
+      ORDER BY c.id DESC
     `).all();
 
     return Response.json(result.results || []);
-  } catch {
+
+  } catch (error) {
     return Response.json(
       { erreur: "Erreur de lecture des candidatures." },
       { status: 500 }
