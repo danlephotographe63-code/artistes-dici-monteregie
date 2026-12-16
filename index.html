@@ -181,16 +181,23 @@
     }
 
     .carte {
+      display: block;
       background: #202020;
       border: 1px solid #44391f;
       border-radius: 7px;
       padding: 28px;
       transition: .2s;
+      cursor: pointer;
     }
 
     .carte:hover {
       border-color: var(--or);
       transform: translateY(-4px);
+    }
+
+    .carte:focus-visible {
+      outline: 2px solid var(--or-pale);
+      outline-offset: 4px;
     }
 
     .carte h3 {
@@ -360,46 +367,61 @@
 
       <div class="grille">
 
-        <article class="carte">
+        <a class="carte"
+           href="artistes.html?discipline=photographie"
+           aria-label="Découvrir les artistes en photographie">
+
           <div class="symbole">📷</div>
           <h3>Photographie</h3>
           <p>
             Portrait, nature, paysage, photographie animalière,
             spectacles, festivals, événements et photographie artistique.
           </p>
-        </article>
+        </a>
 
-        <article class="carte">
+        <a class="carte"
+           href="artistes.html?discipline=peintureetdessin"
+           aria-label="Découvrir les artistes en peinture et dessin">
+
           <div class="symbole">🎨</div>
           <h3>Peinture et dessin</h3>
           <p>
             Peinture, illustration, dessin et arts visuels.
           </p>
-        </article>
+        </a>
 
-        <article class="carte">
+        <a class="carte"
+           href="artistes.html?discipline=sculptureetartisanat"
+           aria-label="Découvrir les artistes en sculpture et artisanat">
+
           <div class="symbole">🗿</div>
           <h3>Sculpture et artisanat</h3>
           <p>
             Créations manuelles, sculpture et métiers d'art.
           </p>
-        </article>
+        </a>
 
-        <article class="carte">
+        <a class="carte"
+           href="artistes.html?discipline=artsnumeriques"
+           aria-label="Découvrir les artistes en arts numériques">
+
           <div class="symbole">💻</div>
           <h3>Arts numériques</h3>
           <p>
             Création numérique, art graphique et nouvelles technologies.
           </p>
-        </article>
+        </a>
 
-        <article class="carte">
+        <a class="carte"
+           href="artistes.html?discipline=autresdisciplines"
+           aria-label="Découvrir les artistes des autres disciplines">
+
           <div class="symbole">✦</div>
           <h3>Autres disciplines</h3>
           <p>
             Tous les autres talents et formes d'expression artistique.
           </p>
-        </article>
+        </a>
 
       </div>
     </div>
@@ -429,10 +451,7 @@
           <strong>Aucun frais pour participer à la plateforme.</strong>
         </p>
 
-        <a class="bouton"
-           href="https://docs.google.com/forms/d/e/1FAIpQLSfbfvB2nca5DiZRZGQWXga45a0zu1jYnPFYzLLW9WeWQBezQg/viewform"
-           target="_blank"
-           rel="noopener">
+        <a class="bouton" href="inscription.html">
           Inscrire mon profil d'artiste
         </a>
 
