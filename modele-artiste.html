@@ -94,23 +94,30 @@
     }
 
     .photo {
-      min-height: 220px;
-      background: #1a1a1a;
+      background: #191919;
       border: 1px solid #725b2d;
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      overflow: hidden;
       text-align: center;
-      padding: 20px;
-      color: #b8b5ad;
     }
 
     .photo img {
+      display: block;
       width: 100%;
       height: 260px;
       object-fit: cover;
-      border-radius: 6px;
+      cursor: zoom-in;
+      transition: transform 0.3s;
+    }
+
+    .photo img:hover {
+      transform: scale(1.04);
+    }
+
+    .photo figcaption {
+      color: #e5cc83;
+      padding: 10px;
+      font-size: 14px;
     }
 
     .coordonnees p {
@@ -121,11 +128,6 @@
     .coordonnees a {
       color: #e5cc83;
       text-decoration: none;
-    }
-
-    .coordonnees a:hover,
-    footer a:hover {
-      text-decoration: underline;
     }
 
     .retour {
@@ -151,6 +153,41 @@
       text-align: center;
       color: #e5cc83;
       padding: 25px;
+    }
+
+    .agrandissement {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+      cursor: zoom-out;
+    }
+
+    .agrandissement.ouvert {
+      display: flex;
+    }
+
+    .agrandissement img {
+      max-width: 95%;
+      max-height: 90vh;
+      object-fit: contain;
+      border: 2px solid #c9a44c;
+      border-radius: 6px;
+    }
+
+    .fermer {
+      position: absolute;
+      top: 15px;
+      right: 25px;
+      color: #e5cc83;
+      font-size: 38px;
+      cursor: pointer;
+      background: none;
+      border: none;
     }
 
     footer {
@@ -180,6 +217,10 @@
       .description,
       .coordonnees {
         padding: 22px 16px;
+      }
+
+      .galerie {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -213,7 +254,7 @@
       </section>
 
       <section>
-        <h2>Galerie de ses créations</h2>
+        <h2>Galerie de mes créations</h2>
         <div class="galerie" id="galerie"></div>
       </section>
 
@@ -233,6 +274,11 @@
 
   </main>
 
+  <div class="agrandissement" id="agrandissement">
+    <button class="fermer" id="fermer" aria-label="Fermer">&times;</button>
+    <img id="image-agrandie" src="" alt="Photo agrandie">
+  </div>
+
   <footer>
     Artistes d'ici – Montérégie<br>
     Les talents d'ici méritent d'être vus.<br><br>
@@ -250,8 +296,10 @@
 
   <script>
     async function chargerArtiste() {
+
       const message = document.getElementById("message");
       const contenu = document.getElementById("contenu");
+      const galerie = document.getElementById("galerie");
 
       const id = new URLSearchParams(
         window.location.search
@@ -263,6 +311,7 @@
       }
 
       try {
+
         const reponse = await fetch(
           `/api/artiste?id=${encodeURIComponent(id)}`
         );
@@ -295,19 +344,97 @@
         document.getElementById("municipalite").textContent =
           artiste.municipalite || "";
 
-        const galerie = document.getElementById("galerie");
+        // Les 10 photos de Daniel Dulude
+        const photosDaniel = [
+          {
+            fichier: "01-moineau.jpg",
+            titre: "Le moineau"
+          },
+          {
+            fichier: "02-grange-paysage.jpg",
+            titre: "Grange et paysage"
+          },
+          {
+            fichier: "03-cheval-portrait.jpg",
+            titre: "Portrait de cheval"
+          },
+          {
+            fichier: "04-coucher-soleil.jpg",
+            titre: "Coucher de soleil"
+          },
+          {
+            fichier: "05-deux-chevaux.jpg",
+            titre: "Deux chevaux"
+          },
+          {
+            fichier: "06-colibri.jpg",
+            titre: "Le colibri"
+          },
+          {
+            fichier: "07-ecureuil.jpg",
+            titre: "L'écureuil"
+          },
+          {
+            fichier: "08-oisillons.jpg",
+            titre: "Les oisillons"
+          },
+          {
+            fichier: "09-chevreuil.jpg",
+            titre: "Le chevreuil"
+          },
+          {
+            fichier: "10-cowgirl-cheval.jpg",
+            titre: "Cowgirl et cheval"
+          }
+        ];
 
-        if (artiste.photo) {
-          const cadre = document.createElement("div");
+        // Afficher les 10 photos pour le profil de Daniel (ID 3)
+        if (Number(artiste.id) === 3) {
+
+          photosDaniel.forEach(function (photo) {
+
+            const cadre = document.createElement("figure");
+            cadre.className = "photo";
+
+            const image = document.createElement("img");
+            image.src = photo.fichier;
+            image.alt = photo.titre + " - " + artiste.nom;
+            image.loading = "lazy";
+
+            image.addEventListener("click", function () {
+              ouvrirImage(photo.fichier, photo.titre);
+            });
+
+            const legende = document.createElement("figcaption");
+            legende.textContent = photo.titre;
+
+            cadre.appendChild(image);
+            cadre.appendChild(legende);
+
+            galerie.appendChild(cadre);
+
+          });
+
+        } else if (artiste.photo) {
+
+          // Pour les autres artistes, afficher leur photo enregistrée
+          const cadre = document.createElement("figure");
           cadre.className = "photo";
 
           const image = document.createElement("img");
           image.src = artiste.photo;
           image.alt = "Œuvre de " + (artiste.nom || "l'artiste");
+          image.loading = "lazy";
+
+          image.addEventListener("click", function () {
+            ouvrirImage(artiste.photo, image.alt);
+          });
 
           cadre.appendChild(image);
           galerie.appendChild(cadre);
+
         } else {
+
           const cadre = document.createElement("div");
           cadre.className = "photo";
           cadre.textContent =
@@ -316,10 +443,12 @@
           galerie.appendChild(cadre);
         }
 
+        // Afficher le site Web si l'artiste l'a autorisé
         if (
           artiste.contact_public === "Site Web" &&
           artiste.site_web
         ) {
+
           let adresse = artiste.site_web.trim();
 
           if (!/^https?:\/\//i.test(adresse)) {
@@ -327,12 +456,14 @@
           }
 
           try {
+
             const url = new URL(adresse);
 
             if (
               url.protocol === "https:" ||
               url.protocol === "http:"
             ) {
+
               const lien = document.createElement("a");
 
               lien.href = url.href;
@@ -345,6 +476,7 @@
               document.getElementById("section-contact").hidden =
                 false;
             }
+
           } catch (erreur) {
             console.warn("Adresse Web invalide.");
           }
@@ -363,12 +495,40 @@
         contenu.hidden = false;
 
       } catch (erreur) {
+
         message.textContent =
           "Impossible de charger ce profil. Vérifiez le lien ou réessayez plus tard.";
 
         console.error(erreur);
       }
     }
+
+    function ouvrirImage(fichier, titre) {
+      const agrandissement =
+        document.getElementById("agrandissement");
+
+      document.getElementById("image-agrandie").src = fichier;
+      document.getElementById("image-agrandie").alt = titre;
+
+      agrandissement.classList.add("ouvert");
+    }
+
+    document.getElementById("fermer").addEventListener(
+      "click",
+      function () {
+        document.getElementById("agrandissement")
+          .classList.remove("ouvert");
+      }
+    );
+
+    document.getElementById("agrandissement").addEventListener(
+      "click",
+      function (evenement) {
+        if (evenement.target.id === "agrandissement") {
+          this.classList.remove("ouvert");
+        }
+      }
+    );
 
     chargerArtiste();
   </script>
