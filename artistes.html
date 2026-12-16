@@ -375,26 +375,10 @@
       </button>
 
       <button type="button" class="discipline"
-              data-filtre="sculptureetartisanat">
-        <h3>Sculpture et artisanat</h3>
-        <p>
-          Des créations façonnées avec passion.
-        </p>
-      </button>
-
-      <button type="button" class="discipline"
               data-filtre="artsnumeriques">
         <h3>Arts numériques</h3>
         <p>
           La création à l'ère du numérique.
-        </p>
-      </button>
-
-      <button type="button" class="discipline"
-              data-filtre="autresdisciplines">
-        <h3>Autres disciplines</h3>
-        <p>
-          Tous les autres talents ont leur place.
         </p>
       </button>
 
@@ -450,8 +434,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       .replace(/[^a-z0-9]/g, "");
   }
 
-  // Faire correspondre les disciplines de la base de données
-  // aux cinq catégories officielles du répertoire.
+  // Faire correspondre les disciplines aux trois catégories retenues.
   function categorieArtiste(discipline) {
     const valeur = normaliser(discipline);
 
@@ -463,21 +446,19 @@ document.addEventListener("DOMContentLoaded", async function () {
       return "peintureetdessin";
     }
 
-    if (valeur.includes("sculpture") || valeur.includes("artisanat")) {
-      return "sculptureetartisanat";
-    }
-
-    if (valeur.includes("numerique") || valeur.includes("numeriques")) {
+    if (valeur.includes("numerique")) {
       return "artsnumeriques";
     }
 
-    return "autresdisciplines";
+    // Les anciennes disciplines ne sont pas affichées dans les filtres.
+    return "";
   }
 
-  // Afficher tous les artistes.
+  // Afficher tous les artistes des catégories retenues.
   function afficherTous() {
     liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
-      artiste.style.display = "block";
+      artiste.style.display =
+        artiste.dataset.discipline ? "block" : "none";
     });
 
     message.style.display = "none";
@@ -487,7 +468,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  // Appliquer un filtre, qu'il soit choisi par clic ou dans l'adresse URL.
+  // Appliquer un filtre, choisi par clic ou dans l'adresse URL.
   function filtrerPar(discipline, defiler = true) {
     const filtre = Array.from(filtres).find(function (element) {
       return element.dataset.filtre === discipline;
@@ -525,13 +506,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   }
 
-  // Les cinq catégories permises dans le répertoire.
+  // Les trois catégories permises dans le répertoire.
   const disciplinesValides = [
     "photographie",
     "peintureetdessin",
-    "sculptureetartisanat",
-    "artsnumeriques",
-    "autresdisciplines"
+    "artsnumeriques"
   ];
 
   // Les boutons de discipline utilisent la même fonction de filtrage.
@@ -570,10 +549,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       if (existe) return;
 
+      const categorie = categorieArtiste(artiste.discipline);
+
+      // Ne pas afficher les disciplines qui ne font plus partie du répertoire.
+      if (!disciplinesValides.includes(categorie)) return;
+
       const carte = document.createElement("div");
 
       carte.className = "carte-artiste";
-      carte.dataset.discipline = categorieArtiste(artiste.discipline);
+      carte.dataset.discipline = categorie;
       carte.dataset.nom = artiste.nom || "";
       carte.dataset.municipalite = artiste.municipalite || "";
 
@@ -661,10 +645,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   // Si une discipline est indiquée dans l'adresse, l'afficher automatiquement.
   // Exemple : artistes.html?discipline=photographie
-  const disciplineDemandee = new URLSearchParams(window.location.search).get("discipline");
+  const disciplineDemandee =
+    new URLSearchParams(window.location.search).get("discipline");
 
   if (disciplinesValides.includes(disciplineDemandee)) {
     filtrerPar(disciplineDemandee, false);
+
     document.querySelector(".section-artistes").scrollIntoView({
       behavior: "smooth",
       block: "start"
