@@ -6,9 +6,15 @@ async function verifierSession(request, secret) {
   if (!match) return false;
 
   try {
-    const [expiration, signature] = decodeURIComponent(match[1]).split(".");
+    const [expiration, signature] =
+      decodeURIComponent(match[1]).split(".");
 
-    if (!expiration || !signature || Date.now() > Number(expiration)) {
+    if (
+      !expiration ||
+      !signature ||
+      !Number.isFinite(Number(expiration)) ||
+      Date.now() > Number(expiration)
+    ) {
       return false;
     }
 
@@ -24,7 +30,10 @@ async function verifierSession(request, secret) {
 
     const base64 = signature.replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-    const bytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+    const bytes = Uint8Array.from(
+      atob(padded),
+      c => c.charCodeAt(0)
+    );
 
     return await crypto.subtle.verify(
       "HMAC",
@@ -63,9 +72,16 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return Response.json(
+      { erreur: "Les données soumises sont invalides." },
+      { status: 400 }
+    );
+  }
+
   const id = Number(data.id);
 
-  if (!Number.isInteger(id) || id < 1) {
+  if (!Number.isSafeInteger(id) || id < 1) {
     return Response.json(
       { erreur: "Identifiant invalide." },
       { status: 400 }
@@ -86,19 +102,53 @@ export async function onRequestPost({ request, env }) {
 
     if (candidature.statut !== "Acceptée") {
       return Response.json(
-        { erreur: "Cette candidature doit être acceptée avant publication." },
+        {
+          erreur: "Cette candidature doit être acceptée avant publication."
+        },
         { status: 400 }
       );
     }
 
-    const resultat = await env.DB.prepare(
-      "UPDATE artistes SET statut = 'Publie' WHERE candidature_id = ?"
-    ).bind(id).run();
+    const profil = await env.DB.prepare(`
+      SELECT id, statut
+      FROM artistes
+      WHERE candidature_id = ?
+    `).bind(id).first();
 
-    if (!resultat.meta || resultat.meta.changes === 0) {
+    if (!profil) {
       return Response.json(
-        { erreur: "Aucun profil à publier pour cette candidature." },
+        { erreur: "Aucun profil associé à cette candidature." },
         { status: 404 }
+      );
+    }
+
+    if (profil.statut === "Publie") {
+      return Response.json(
+        { erreur: "Ce profil est déjà publié." },
+        { status: 409 }
+      );
+    }
+
+    if (profil.statut !== "Masqué") {
+      return Response.json(
+        { erreur: "Le statut actuel du profil ne permet pas sa publication." },
+        { status: 400 }
+      );
+    }
+
+    const resultat = await env.DB.prepare(`
+      UPDATE artistes
+      SET statut = 'Publie'
+      WHERE candidature_id = ?
+        AND statut = 'Masqué'
+    `).bind(id).run();
+
+    if (!resultat.meta || resultat.meta.changes !== 1) {
+      return Response.json(
+        {
+          erreur: "Le profil n'a pas pu être publié. Vérifiez son statut actuel."
+        },
+        { status: 409 }
       );
     }
 
