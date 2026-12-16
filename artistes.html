@@ -136,6 +136,7 @@
 
     .carte-artiste p {
       color: #d0ccc2;
+      margin: 8px 0;
     }
 
     .bouton {
@@ -264,351 +265,385 @@
 
 <body>
 
-  <header>
-    <a class="logo" href="index.html">
-      ARTISTES D'ICI – MONTÉRÉGIE
-    </a>
+<header>
+  <a class="logo" href="index.html">
+    ARTISTES D'ICI – MONTÉRÉGIE
+  </a>
 
-    <nav>
-      <a href="index.html">Accueil</a>
-      <a href="index.html#mission">Notre mission</a>
-      <a href="artistes.html">Nos artistes</a>
-      <a href="index.html#inscription">Participer</a>
-    </nav>
-  </header>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="index.html#mission">Notre mission</a>
+    <a href="artistes.html">Nos artistes</a>
+    <a href="index.html#inscription">Participer</a>
+  </nav>
+</header>
 
-  <section class="hero">
-    <div class="surtitle">LE TALENT DE NOTRE RÉGION</div>
-    <h1>Nos artistes</h1>
+<section class="hero">
+  <div class="surtitle">LE TALENT DE NOTRE RÉGION</div>
+  <h1>Nos artistes</h1>
+  <p>
+    Découvrez les talents amateurs et professionnels
+    qui font rayonner la Montérégie à travers leurs
+    œuvres, leurs créations et leur passion.
+  </p>
+</section>
+
+<main>
+
+  <section class="intro">
+    <h2>Un répertoire consacré aux talents d'ici</h2>
     <p>
-      Découvrez les talents amateurs et professionnels
-      qui font rayonner la Montérégie à travers leurs
-      œuvres, leurs créations et leur passion.
+      Artistes d'ici – Montérégie rassemble des créateurs
+      de différentes disciplines afin de leur offrir
+      une vitrine et de faire découvrir leur travail
+      au public.
     </p>
   </section>
 
-  <main>
+  <section class="section-artistes">
 
-    <section class="intro">
-      <h2>Un répertoire consacré aux talents d'ici</h2>
-      <p>
-        Artistes d'ici – Montérégie rassemble des créateurs
-        de différentes disciplines afin de leur offrir
-        une vitrine et de faire découvrir leur travail
-        au public.
-      </p>
-    </section>
+    <h2 style="text-align:center;">
+      Les artistes de la Montérégie
+    </h2>
 
-    <section class="section-artistes">
+    <p class="section-description">
+      Découvrez les artistes approuvés et leurs créations.
+    </p>
 
-      <h2 style="text-align:center;">
-        Les artistes de la Montérégie
-      </h2>
+    <div id="liste-artistes">
 
-      <p class="section-description">
-        Découvrez les artistes approuvés et leurs créations.
-      </p>
+      <!-- PROFIL OFFICIEL DE DANIEL DULUDE -->
 
-      <div id="liste-artistes">
+      <div class="carte-artiste"
+           data-discipline="photographie"
+           data-nom="Le gars de la photo"
+           data-municipalite="Saint-Jean-sur-Richelieu">
 
-        <!-- PROFIL DE DANIEL DULUDE -->
+        <img src="logo-le-gars-de-la-photo.png"
+             alt="Le gars de la photo - Daniel Dulude">
 
-        <div class="carte-artiste"
-             data-discipline="photographie"
-             data-nom="Le gars de la photo"
-             data-municipalite="Saint-Jean-sur-Richelieu">
+        <h3>Le gars de la photo</h3>
 
-          <img src="logo-le-gars-de-la-photo.png"
-               alt="Le gars de la photo - Daniel Dulude">
+        <p>
+          Photographie · Saint-Jean-sur-Richelieu
+        </p>
 
-          <h3>Le gars de la photo</h3>
-
-          <p>
-            Photographie · Saint-Jean-sur-Richelieu
-          </p>
-
-          <a href="modele-artiste.html?id=3"
-             class="bouton">
-            Découvrir son univers
-          </a>
-
-        </div>
+        <a href="modele-artiste.html?id=3"
+           class="bouton">
+          Découvrir son univers
+        </a>
 
       </div>
 
-      <p id="message-filtre">
-        Aucun artiste n'est encore inscrit dans cette discipline.
-      </p>
+    </div>
 
-      <div class="retour-tous">
-        <button type="button" class="bouton" id="voir-tous">
-          Voir tous les artistes
-        </button>
-      </div>
+    <p id="message-filtre">
+      Aucun artiste n'est encore inscrit dans cette discipline.
+    </p>
 
-    </section>
+    <div class="retour-tous">
+      <button type="button" class="bouton" id="voir-tous">
+        Voir tous les artistes
+      </button>
+    </div>
 
-    <section>
+  </section>
 
-      <h2 style="text-align:center;">
-        Les disciplines représentées
-      </h2>
+  <section>
 
-      <div class="disciplines" id="filtres-disciplines">
+    <h2 style="text-align:center;">
+      Les disciplines représentées
+    </h2>
 
-        <button type="button" class="discipline"
-                data-filtre="photographie">
-          <h3>Photographie</h3>
-          <p>L'art de capturer les instants.</p>
-        </button>
+    <div class="disciplines" id="filtres-disciplines">
 
-        <button type="button" class="discipline"
-                data-filtre="peinture">
-          <h3>Peinture et dessin</h3>
-          <p>La créativité à travers les couleurs et les formes.</p>
-        </button>
+      <button type="button" class="discipline"
+              data-filtre="photographie">
+        <h3>Photographie</h3>
+        <p>
+          Portrait, nature, paysage, spectacles, festivals,
+          événements et photographie artistique.
+        </p>
+      </button>
 
-        <button type="button" class="discipline"
-                data-filtre="sculpture">
-          <h3>Sculpture et artisanat</h3>
-          <p>Des créations façonnées avec passion.</p>
-        </button>
+      <button type="button" class="discipline"
+              data-filtre="peintureetdessin">
+        <h3>Peinture et dessin</h3>
+        <p>
+          La créativité à travers les couleurs et les formes.
+        </p>
+      </button>
 
-        <button type="button" class="discipline"
-                data-filtre="numerique">
-          <h3>Arts numériques</h3>
-          <p>La création à l'ère du numérique.</p>
-        </button>
+      <button type="button" class="discipline"
+              data-filtre="sculptureetartisanat">
+        <h3>Sculpture et artisanat</h3>
+        <p>
+          Des créations façonnées avec passion.
+        </p>
+      </button>
 
-        <button type="button" class="discipline"
-                data-filtre="autres">
-          <h3>Autres disciplines</h3>
-          <p>Tous les talents ont leur place.</p>
-        </button>
+      <button type="button" class="discipline"
+              data-filtre="artsnumeriques">
+        <h3>Arts numériques</h3>
+        <p>
+          La création à l'ère du numérique.
+        </p>
+      </button>
 
-      </div>
+      <button type="button" class="discipline"
+              data-filtre="autresdisciplines">
+        <h3>Autres disciplines</h3>
+        <p>
+          Tous les autres talents ont leur place.
+        </p>
+      </button>
 
-    </section>
+    </div>
 
-    <section class="appel">
+  </section>
 
-      <h2>Vous êtes artiste?</h2>
+  <section class="appel">
 
-      <p>
-        Amateur ou professionnel, votre talent mérite
-        d'être découvert. Inscrivez-vous gratuitement
-        et soumettez votre candidature.
-      </p>
+    <h2>Vous êtes artiste?</h2>
 
-      <a class="bouton" href="inscription.html">
-        Soumettre ma candidature
-      </a>
+    <p>
+      Amateur ou professionnel, votre talent mérite
+      d'être découvert. Inscrivez-vous gratuitement
+      et soumettez votre candidature.
+    </p>
 
-    </section>
+    <a class="bouton" href="inscription.html">
+      Soumettre ma candidature
+    </a>
 
-  </main>
+  </section>
 
-  <footer>
-    Artistes d'ici – Montérégie<br>
-    Les talents d'ici méritent d'être vus.<br><br>
+</main>
 
-    <a href="index.html">Retour à l'accueil</a>
-    &nbsp; | &nbsp;
-    <a href="confidentialite.html">Politique de confidentialité</a>
+<footer>
+  Artistes d'ici – Montérégie<br>
+  Les talents d'ici méritent d'être vus.<br><br>
 
-    <br><br>
-    Créé et développé par Daniel Dulude<br>
-    Fondateur et responsable de la plateforme
-  </footer>
+  <a href="index.html">Retour à l'accueil</a>
+  &nbsp; | &nbsp;
+  <a href="confidentialite.html">Politique de confidentialité</a>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", async function () {
+  <br><br>
+  Créé et développé par Daniel Dulude<br>
+  Fondateur et responsable de la plateforme
+</footer>
 
-      const liste = document.getElementById("liste-artistes");
-      const filtres = document.querySelectorAll("[data-filtre]");
-      const message = document.getElementById("message-filtre");
-      const boutonTous = document.getElementById("voir-tous");
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
 
-      // Normaliser les noms pour comparer les artistes
-      function normaliser(valeur) {
-        return (valeur || "")
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^a-z0-9]/g, "");
-      }
+  const liste = document.getElementById("liste-artistes");
+  const filtres = document.querySelectorAll("[data-filtre]");
+  const message = document.getElementById("message-filtre");
+  const boutonTous = document.getElementById("voir-tous");
 
-      // Normaliser les municipalités
-      function normaliserMunicipalite(valeur) {
-        return normaliser(valeur).replace(/qc$/, "");
-      }
+  // Normaliser les textes pour comparer les disciplines et les noms.
+  function normaliser(valeur) {
+    return (valeur || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]/g, "");
+  }
 
-      // Afficher tous les artistes
-      function afficherTous() {
-        liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
-          artiste.style.display = "block";
-        });
+  // Faire correspondre les disciplines de la base de données
+  // aux cinq catégories officielles du répertoire.
+  function categorieArtiste(discipline) {
+    const valeur = normaliser(discipline);
 
-        message.style.display = "none";
+    if (valeur.includes("photo")) {
+      return "photographie";
+    }
 
-        filtres.forEach(function (filtre) {
-          filtre.classList.remove("active");
-        });
-      }
+    if (valeur.includes("peinture") || valeur.includes("dessin")) {
+      return "peintureetdessin";
+    }
 
-      // Filtres par discipline
-      filtres.forEach(function (filtre) {
-        filtre.addEventListener("click", function () {
+    if (valeur.includes("sculpture") || valeur.includes("artisanat")) {
+      return "sculptureetartisanat";
+    }
 
-          const discipline = normaliser(filtre.dataset.filtre);
-          let resultat = 0;
+    if (valeur.includes("numerique") || valeur.includes("numeriques")) {
+      return "artsnumeriques";
+    }
 
-          filtres.forEach(function (element) {
-            element.classList.remove("active");
-          });
+    return "autresdisciplines";
+  }
 
-          filtre.classList.add("active");
+  // Afficher tous les artistes.
+  function afficherTous() {
+    liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+      artiste.style.display = "block";
+    });
 
-          liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
+    message.style.display = "none";
 
-            const correspond =
-              normaliser(artiste.dataset.discipline) === discipline;
+    filtres.forEach(function (filtre) {
+      filtre.classList.remove("active");
+    });
+  }
 
-            artiste.style.display = correspond ? "block" : "none";
+  // Filtrer les artistes selon la catégorie choisie.
+  filtres.forEach(function (filtre) {
 
-            if (correspond) resultat++;
-          });
+    filtre.addEventListener("click", function () {
 
-          message.style.display = resultat === 0 ? "block" : "none";
+      const discipline = filtre.dataset.filtre;
+      let resultat = 0;
 
-          document.querySelector(".section-artistes").scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-          });
-        });
+      filtres.forEach(function (element) {
+        element.classList.remove("active");
       });
 
-      boutonTous.addEventListener("click", afficherTous);
+      filtre.classList.add("active");
 
-      // Charger les artistes approuvés
-      try {
+      liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
 
-        const reponse = await fetch("/api/artistes");
+        const correspond =
+          artiste.dataset.discipline === discipline;
 
-        if (!reponse.ok) {
-          throw new Error("Erreur de chargement des artistes");
+        artiste.style.display = correspond ? "block" : "none";
+
+        if (correspond) {
+          resultat++;
         }
+      });
 
-        const artistes = await reponse.json();
+      message.style.display = resultat === 0 ? "block" : "none";
 
-        artistes.forEach(function (artiste) {
-
-          // Vérifier si une carte portant déjà ce nom existe
-          const nomArtiste = normaliser(artiste.nom);
-
-          const existe = Array.from(
-            liste.querySelectorAll(".carte-artiste")
-          ).some(function (carte) {
-
-            const nomCarte = normaliser(carte.dataset.nom);
-
-            return nomCarte !== "" && nomCarte === nomArtiste;
-          });
-
-          // Éviter de créer une deuxième carte pour le même artiste
-          if (existe) return;
-
-          const carte = document.createElement("div");
-
-          carte.className = "carte-artiste";
-          carte.dataset.discipline = normaliser(artiste.discipline);
-          carte.dataset.nom = artiste.nom || "";
-          carte.dataset.municipalite = artiste.municipalite || "";
-
-          // Photo de l'artiste
-          if (artiste.photo) {
-            const image = document.createElement("img");
-            image.src = artiste.photo;
-            image.alt = artiste.nom || "Photo de l'artiste";
-            carte.appendChild(image);
-          }
-
-          // Nom
-          const titre = document.createElement("h3");
-          titre.textContent = artiste.nom || "";
-          carte.appendChild(titre);
-
-          // Discipline et municipalité
-          const details = document.createElement("p");
-          details.textContent =
-            (artiste.discipline || "") + " · " +
-            (artiste.municipalite || "");
-
-          carte.appendChild(details);
-
-          // Présentation
-          const presentation = document.createElement("p");
-          presentation.textContent = artiste.presentation || "";
-          carte.appendChild(presentation);
-
-          // Site Web public, si autorisé par l'artiste
-          if (
-            artiste.contact_public === "Site Web" &&
-            artiste.site_web
-          ) {
-            try {
-
-              let adresse = artiste.site_web.trim();
-
-              if (!/^https?:\/\//i.test(adresse)) {
-                adresse = "https://" + adresse;
-              }
-
-              const url = new URL(adresse);
-
-              if (url.protocol === "https:" || url.protocol === "http:") {
-
-                const lien = document.createElement("a");
-
-                lien.href = url.href;
-                lien.target = "_blank";
-                lien.rel = "noopener noreferrer";
-                lien.className = "bouton";
-                lien.textContent = "Visiter le site de l'artiste";
-
-                carte.appendChild(lien);
-              }
-
-            } catch (error) {
-              console.warn("Adresse Web invalide.");
-            }
-          }
-
-          // Bouton vers le profil individuel
-          const profil = document.createElement("a");
-
-          profil.href =
-            "modele-artiste.html?id=" +
-            encodeURIComponent(artiste.id);
-
-          profil.className = "bouton";
-          profil.textContent = "Découvrir son univers";
-
-          carte.appendChild(profil);
-
-          liste.appendChild(carte);
-
-        });
-
-      } catch (error) {
-        console.error(
-          "Chargement des artistes impossible :",
-          error
-        );
-      }
+      document.querySelector(".section-artistes").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
 
     });
-  </script>
+
+  });
+
+  boutonTous.addEventListener("click", afficherTous);
+
+  // Charger uniquement les artistes publiés par le serveur.
+  try {
+
+    const reponse = await fetch("/api/artistes");
+
+    if (!reponse.ok) {
+      throw new Error("Erreur de chargement des artistes");
+    }
+
+    const artistes = await reponse.json();
+
+    artistes.forEach(function (artiste) {
+
+      // Éviter de créer une deuxième carte pour un nom déjà présent.
+      const nomArtiste = normaliser(artiste.nom);
+
+      const existe = Array.from(
+        liste.querySelectorAll(".carte-artiste")
+      ).some(function (carte) {
+
+        const nomCarte = normaliser(carte.dataset.nom);
+
+        return nomCarte !== "" && nomCarte === nomArtiste;
+      });
+
+      if (existe) return;
+
+      const carte = document.createElement("div");
+
+      carte.className = "carte-artiste";
+      carte.dataset.discipline = categorieArtiste(artiste.discipline);
+      carte.dataset.nom = artiste.nom || "";
+      carte.dataset.municipalite = artiste.municipalite || "";
+
+      // Photo de l'artiste.
+      if (artiste.photo) {
+        const image = document.createElement("img");
+        image.src = artiste.photo;
+        image.alt = artiste.nom || "Photo de l'artiste";
+        carte.appendChild(image);
+      }
+
+      // Nom.
+      const titre = document.createElement("h3");
+      titre.textContent = artiste.nom || "";
+      carte.appendChild(titre);
+
+      // Discipline et municipalité.
+      const details = document.createElement("p");
+      details.textContent =
+        (artiste.discipline || "") + " · " +
+        (artiste.municipalite || "");
+
+      carte.appendChild(details);
+
+      // Présentation.
+      const presentation = document.createElement("p");
+      presentation.textContent = artiste.presentation || "";
+      carte.appendChild(presentation);
+
+      // Site Web public, seulement si autorisé.
+      if (
+        artiste.contact_public === "Site Web" &&
+        artiste.site_web
+      ) {
+        try {
+
+          let adresse = artiste.site_web.trim();
+
+          if (!/^https?:\/\//i.test(adresse)) {
+            adresse = "https://" + adresse;
+          }
+
+          const url = new URL(adresse);
+
+          if (url.protocol === "https:" || url.protocol === "http:") {
+
+            const lien = document.createElement("a");
+
+            lien.href = url.href;
+            lien.target = "_blank";
+            lien.rel = "noopener noreferrer";
+            lien.className = "bouton";
+            lien.textContent = "Visiter le site de l'artiste";
+
+            carte.appendChild(lien);
+          }
+
+        } catch (error) {
+          console.warn("Adresse Web invalide.");
+        }
+      }
+
+      // Bouton vers le profil individuel.
+      const profil = document.createElement("a");
+
+      profil.href =
+        "modele-artiste.html?id=" +
+        encodeURIComponent(artiste.id);
+
+      profil.className = "bouton";
+      profil.textContent = "Découvrir son univers";
+
+      carte.appendChild(profil);
+
+      liste.appendChild(carte);
+
+    });
+
+  } catch (error) {
+    console.error(
+      "Chargement des artistes impossible :",
+      error
+    );
+  }
+
+});
+</script>
 
 </body>
 </html>
