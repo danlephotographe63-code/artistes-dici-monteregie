@@ -1,17 +1,29 @@
+
 <!DOCTYPE html>
 <html lang="fr-CA">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="Inscription gratuite des artistes amateurs et professionnels de la Montérégie.">
+
   <title>Inscription des artistes | Artistes d'ici – Montérégie</title>
+
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: Arial, sans-serif;
       background: #101010;
       color: #f5f2e9;
       margin: 0;
       padding: 30px 15px;
+      line-height: 1.7;
     }
+
     main {
       max-width: 700px;
       margin: auto;
@@ -20,10 +32,35 @@
       border-radius: 10px;
       padding: 25px;
     }
-    h1, h2 { color: #e5cc83; text-align: center; }
-    p { color: #d0ccc2; line-height: 1.6; }
-    label { display: block; margin-top: 18px; color: #e5cc83; }
-    input, select, textarea {
+
+    h1, h2 {
+      color: #e5cc83;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    p {
+      color: #d0ccc2;
+      line-height: 1.6;
+    }
+
+    .introduction {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      color: #e5cc83;
+    }
+
+    input:not([type="checkbox"]),
+    select,
+    textarea {
       width: 100%;
       box-sizing: border-box;
       margin-top: 7px;
@@ -34,8 +71,37 @@
       border-radius: 5px;
       font: inherit;
     }
-    textarea { min-height: 120px; }
+
+    select option {
+      background: #191919;
+      color: white;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .autorisation {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 25px;
+      color: #d0ccc2;
+      font-size: 14px;
+    }
+
+    .autorisation input {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      margin-top: 4px;
+      accent-color: #c9a44c;
+    }
+
     button {
+      display: block;
+      width: 100%;
       margin-top: 25px;
       padding: 14px 25px;
       background: #c9a44c;
@@ -43,55 +109,122 @@
       border: 0;
       border-radius: 5px;
       font-weight: bold;
+      font-size: 16px;
       cursor: pointer;
     }
-    #resultat { margin-top: 20px; text-align: center; }
-    a { color: #e5cc83; }
+
+    button:hover {
+      background: #e5cc83;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #resultat {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .retour {
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    a {
+      color: #e5cc83;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+    }
   </style>
 </head>
+
 <body>
+
 <main>
+
   <h1>Inscription des artistes</h1>
-  <p>Artistes d'ici – Montérégie offre une vitrine gratuite aux artistes amateurs et professionnels. Chaque candidature est vérifiée avant publication.</p>
+
+  <div class="introduction">
+    <p>
+      Artistes d'ici – Montérégie offre une vitrine entièrement
+      gratuite aux artistes amateurs et professionnels.
+      Chaque candidature est vérifiée avant publication.
+    </p>
+
+    <p style="margin-top: 12px;">
+      <strong style="color: #e5cc83;">
+        Aucun frais d'inscription et aucun abonnement obligatoire.
+      </strong>
+    </p>
+  </div>
 
   <form id="formulaire">
-    <label>Nom de l'artiste ou nom complet *
+
+    <label>
+      Nom de l'artiste ou nom complet *
       <input name="nom" required>
     </label>
 
-    <label>Adresse courriel *
+    <label>
+      Adresse courriel *
       <input type="email" name="courriel" required>
     </label>
 
-    <label>Discipline *
+    <label>
+      Discipline *
       <select name="discipline" required>
         <option value="">Choisir une discipline</option>
         <option value="photographie">Photographie</option>
         <option value="peinture">Peinture et dessin</option>
         <option value="sculpture">Sculpture et artisanat</option>
-        <option value="musique">Musique</option>
         <option value="numerique">Arts numériques</option>
         <option value="autres">Autres disciplines</option>
       </select>
     </label>
 
-    <label>Municipalité *
+    <label>
+      Municipalité *
       <input name="municipalite" required>
     </label>
 
-    <label>Présentation de l'artiste *
-      <textarea name="presentation" required></textarea>
+    <label>
+      Présentation de l'artiste *
+      <textarea
+        name="presentation"
+        required
+        placeholder="Présentez-vous et parlez-nous de votre parcours artistique."
+      ></textarea>
     </label>
 
-    <label>Site Web ou réseaux sociaux
-      <input name="site_web">
+    <label>
+      Site Web ou réseaux sociaux
+      <input
+        name="site_web"
+        placeholder="https://..."
+      >
     </label>
 
-    <label>Description des œuvres
-      <textarea name="description_oeuvres"></textarea>
+    <label>
+      Description des œuvres
+      <textarea
+        name="description_oeuvres"
+        placeholder="Décrivez vos créations et votre démarche artistique."
+      ></textarea>
     </label>
 
-    <label>Contact public souhaité
+    <label>
+      Contact public souhaité
       <select name="contact_public">
         <option value="">Choisir</option>
         <option value="Courriel">Courriel</option>
@@ -102,20 +235,41 @@
       </select>
     </label>
 
-    <label>
-      <input type="checkbox" id="autorisation" name="autorisation" value="oui" required>
-      Je confirme avoir le droit de partager les renseignements et les images soumis, et j'accepte leur vérification avant publication.
+    <label class="autorisation">
+      <input
+        type="checkbox"
+        id="autorisation"
+        name="autorisation"
+        value="oui"
+        required
+      >
+
+      <span>
+        Je confirme avoir le droit de partager les renseignements
+        et les images soumis, et j'accepte leur vérification
+        avant publication.
+      </span>
     </label>
 
-    <button type="submit">Envoyer ma candidature</button>
+    <button type="submit">
+      Envoyer ma candidature
+    </button>
+
   </form>
 
-  <p id="resultat" role="status"></p>
-  <p><a href="artistes.html">Retour au répertoire des artistes</a></p>
+  <p id="resultat" role="status" aria-live="polite"></p>
+
+  <p class="retour">
+    <a href="artistes.html">
+      Retour au répertoire des artistes
+    </a>
+  </p>
+
 </main>
 
 <script>
 document.getElementById("formulaire").addEventListener("submit", async function(e) {
+
   e.preventDefault();
 
   const formulaire = e.target;
@@ -126,28 +280,51 @@ document.getElementById("formulaire").addEventListener("submit", async function(
   bouton.textContent = "Envoi en cours...";
   resultat.textContent = "";
 
-  const donnees = Object.fromEntries(new FormData(formulaire).entries());
+  const donnees = Object.fromEntries(
+    new FormData(formulaire).entries()
+  );
 
   try {
+
     const reponse = await fetch("/api/candidatures", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify(donnees)
     });
 
     const retour = await reponse.json();
 
-    if (!reponse.ok) throw new Error(retour.erreur || "Erreur d'envoi.");
+    if (!reponse.ok) {
+      throw new Error(
+        retour.erreur || "Erreur lors de l'envoi."
+      );
+    }
 
     formulaire.reset();
-    resultat.textContent = "Votre candidature a bien été reçue. Elle sera examinée avant publication.";
+
+    resultat.textContent =
+      "Votre candidature a bien été reçue. Elle sera examinée avant publication.";
+
+    resultat.style.color = "#8bd49a";
+
   } catch (erreur) {
-    resultat.textContent = "Une erreur est survenue. Veuillez réessayer.";
+
+    resultat.textContent =
+      erreur.message || "Une erreur est survenue. Veuillez réessayer.";
+
+    resultat.style.color = "#ff8585";
+
   } finally {
+
     bouton.disabled = false;
     bouton.textContent = "Envoyer ma candidature";
+
   }
+
 });
 </script>
+
 </body>
 </html>
