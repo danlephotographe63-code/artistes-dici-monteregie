@@ -54,18 +54,16 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Seules les cinq disciplines officielles sont acceptées.
+    // Seules les trois disciplines autorisées sont acceptées.
     const disciplinesAutorisees = [
       "photographie",
       "peinture",
-      "sculpture",
-      "numerique",
-      "autres"
+      "numerique"
     ];
 
     if (!disciplinesAutorisees.includes(discipline)) {
       return Response.json(
-        { erreur: "La discipline sélectionnée n'est pas autorisée." },
+        { erreur: "La discipline sélectionnée n'est pas autorisée. Les catégories acceptées sont photographie, peinture et dessin, et arts numériques." },
         { status: 400 }
       );
     }
