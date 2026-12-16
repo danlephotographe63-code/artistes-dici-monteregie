@@ -6,7 +6,8 @@ async function verifierSession(request, secret) {
   if (!match) return false;
 
   try {
-    const [expiration, signature] = decodeURIComponent(match[1]).split(".");
+    const [expiration, signature] =
+      decodeURIComponent(match[1]).split(".");
 
     if (
       !expiration ||
@@ -29,7 +30,10 @@ async function verifierSession(request, secret) {
 
     const base64 = signature.replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
-    const bytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+    const bytes = Uint8Array.from(
+      atob(padded),
+      c => c.charCodeAt(0)
+    );
 
     return await crypto.subtle.verify(
       "HMAC",
@@ -109,11 +113,12 @@ export async function onRequestPost({ request, env }) {
       SELECT id, statut
       FROM artistes
       WHERE candidature_id = ?
+      ORDER BY id ASC
+      LIMIT 1
     `).bind(id).first();
 
-    // Protection permanente des profils personnels ID 1 et ID 3,
-    // qu'ils soient publiés ou masqués.
-    if (profil && [1, 3].includes(profil.id)) {
+    // Protection permanente des profils personnels ID 1 et ID 3.
+    if (profil && [1, 3].includes(Number(profil.id))) {
       return Response.json(
         {
           erreur: "Cette candidature est protégée. Le profil associé ne peut pas être modifié."
@@ -122,6 +127,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // Un profil déjà publié ne peut pas être modifié par cette route.
     if (profil && profil.statut === "Publie") {
       return Response.json(
         {
@@ -131,51 +137,65 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    if (statut === "Acceptée") {
-      await env.DB.prepare(`
+    if (statut === "Acceptée" && !profil) {
+      // Création seulement si aucun profil n'existe.
+      // Aucun renseignement d'un profil existant n'est remplacé.
+      const creation = await env.DB.prepare(`
         INSERT INTO artistes (
-          nom, discipline, municipalite, presentation,
-          site_web, description_oeuvres, contact_public,
-          statut, candidature_id
+          nom,
+          discipline,
+          municipalite,
+          presentation,
+          site_web,
+          description_oeuvres,
+          contact_public,
+          statut,
+          candidature_id
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'Masqué', ?)
-        ON CONFLICT(candidature_id) DO UPDATE SET
-          nom = excluded.nom,
-          discipline = excluded.discipline,
-          municipalite = excluded.municipalite,
-          presentation = excluded.presentation,
-          site_web = excluded.site_web,
-          description_oeuvres = excluded.description_oeuvres,
-          contact_public = excluded.contact_public
-      `).bind(
-        candidature.nom,
-        candidature.discipline,
-        candidature.municipalite,
-        candidature.presentation,
-        candidature.site_web,
-        candidature.description_oeuvres,
-        candidature.contact_public,
-        id
-      ).run();
-
-    } else if (profil) {
-      await env.DB.prepare(`
-        UPDATE artistes
-        SET statut = 'Masqué'
-        WHERE candidature_id = ?
-          AND statut != 'Publie'
+        SELECT
+          nom,
+          discipline,
+          municipalite,
+          presentation,
+          site_web,
+          description_oeuvres,
+          contact_public,
+          'Masqué',
+          id
+        FROM candidatures
+        WHERE id = ?
+          AND NOT EXISTS (
+            SELECT 1
+            FROM artistes
+            WHERE artistes.candidature_id = candidatures.id
+          )
       `).bind(id).run();
+
+      if (!creation.meta || creation.meta.changes !== 1) {
+        return Response.json(
+          {
+            erreur: "Le profil n'a pas été créé. Un profil existe peut-être déjà pour cette candidature."
+          },
+          { status: 409 }
+        );
+      }
     }
 
-    await env.DB.prepare(
-      "UPDATE candidatures SET statut = ? WHERE id = ?"
-    ).bind(statut, id).run();
+    // Si un profil existe déjà et est masqué,
+    // ses renseignements restent entièrement inchangés.
+    // Aucun profil n'est publié automatiquement.
+
+    await env.DB.prepare(`
+      UPDATE candidatures
+      SET statut = ?
+      WHERE id = ?
+    `).bind(statut, id).run();
 
     return Response.json({
       succes: true,
       message: statut === "Acceptée"
-        ? "Candidature acceptée. Le profil reste masqué jusqu'à sa publication."
-        : "Statut modifié avec succès."
+        ? "Candidature acceptée. Le profil reste masqué jusqu'à sa publication manuelle."
+        : "Statut de la candidature modifié. Aucun profil existant n'a été supprimé ou publié."
     });
 
   } catch (error) {
