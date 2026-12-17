@@ -102,6 +102,30 @@ button.gris { background: #555; color: white; }
 
 .retour { display: inline-block; color: #d4af37; margin-top: 20px; }
 
+.photo-carte {
+  border: 1px solid #8a7130;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 15px 0;
+  background: #222;
+}
+
+.photo-carte img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  max-height: 350px;
+  object-fit: contain;
+  background: #111;
+  border-radius: 6px;
+  margin: 12px auto;
+}
+
+.photo-statut {
+  color: #f0cf62;
+  font-weight: bold;
+}
+
 @media (max-width: 600px) {
   body { padding: 12px; }
   .container { margin: 20px auto; }
@@ -133,6 +157,17 @@ button.gris { background: #555; color: white; }
     <h2>Candidatures reçues</h2>
     <div id="listeCandidatures">Chargement...</div>
     <button onclick="chargerCandidatures()">Actualiser les candidatures</button>
+  </div>
+
+  <div class="section">
+    <h2>Photos reçues</h2>
+    <p>
+      Examine les photos envoyées par les artistes.
+      Chaque photo doit être approuvée individuellement
+      avant toute publication.
+    </p>
+    <div id="listePhotos">Chargement...</div>
+    <button onclick="chargerPhotos()">Actualiser les photos</button>
   </div>
 
   <div class="section">
@@ -177,7 +212,12 @@ async function connecter() {
     document.getElementById("connexion").style.display = "none";
     document.getElementById("dashboard").style.display = "block";
 
-    await Promise.all([chargerCandidatures(), chargerArtistes()]);
+    await Promise.all([
+      chargerCandidatures(),
+      chargerPhotos(),
+      chargerArtistes()
+    ]);
+
   } catch {
     message.textContent = "Erreur de connexion au serveur.";
   }
@@ -274,8 +314,120 @@ async function chargerCandidatures() {
       bloc.appendChild(actions);
       liste.appendChild(bloc);
     });
+
   } catch {
     liste.textContent = "Erreur de chargement des candidatures.";
+  }
+}
+
+async function chargerPhotos() {
+  const liste = document.getElementById("listePhotos");
+  liste.textContent = "Chargement des photos...";
+
+  try {
+    const response = await fetch("/api/admin/photos");
+
+    if (!response.ok) {
+      liste.textContent = "Impossible de charger les photos reçues.";
+      return;
+    }
+
+    const photos = await response.json();
+    liste.replaceChildren();
+
+    if (!photos.length) {
+      liste.textContent = "Aucune photo reçue pour le moment.";
+      return;
+    }
+
+    photos.forEach(photo => {
+      const bloc = document.createElement("div");
+      bloc.className = "photo-carte";
+
+      const titre = document.createElement("h3");
+      titre.textContent = photo.nom_artiste || "Artiste sans nom";
+
+      const nomFichier = document.createElement("p");
+      nomFichier.textContent = "Fichier : " + (photo.nom_fichier || "");
+
+      const date = document.createElement("p");
+      date.textContent = "Reçue le : " + (photo.date_reception || "");
+
+      const statut = document.createElement("p");
+      statut.className = "photo-statut";
+      statut.textContent = "Statut : " + (photo.statut || "En attente");
+
+      const image = document.createElement("img");
+      image.alt = "Photo envoyée par " + (photo.nom_artiste || "un artiste");
+      image.loading = "lazy";
+      image.src = "/api/admin/photo?id=" + encodeURIComponent(photo.id);
+
+      image.onerror = () => {
+        image.alt = "Impossible de charger cette photo.";
+        image.style.display = "none";
+        const erreur = document.createElement("p");
+        erreur.textContent = "L'image ne peut pas être affichée.";
+        bloc.insertBefore(erreur, actions);
+      };
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      if (photo.statut !== "Approuvée" && photo.statut !== "Refusée") {
+        actions.append(
+          creerBouton(
+            "Approuver",
+            () => modererPhoto(photo.id, "Approuvée"),
+            "vert"
+          ),
+          creerBouton(
+            "Refuser",
+            () => modererPhoto(photo.id, "Refusée"),
+            "rouge"
+          )
+        );
+      } else {
+        const note = document.createElement("p");
+        note.className = "protege";
+        note.textContent = "Cette photo a déjà été traitée.";
+        bloc.appendChild(note);
+      }
+
+      bloc.append(titre, nomFichier, date, statut, image, actions);
+      liste.appendChild(bloc);
+    });
+
+  } catch {
+    liste.textContent = "Erreur de chargement des photos.";
+  }
+}
+
+async function modererPhoto(id, statut) {
+  const action = statut === "Approuvée" ? "approuver" : "refuser";
+
+  if (!confirm("Voulez-vous vraiment " + action + " cette photo ?")) {
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/admin/moderer-photo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, statut })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Impossible de modifier le statut de la photo.");
+      return;
+    }
+
+    alert("Décision enregistrée : " + statut + ".");
+    await chargerPhotos();
+
+  } catch {
+    alert("Erreur de communication avec le serveur.");
   }
 }
 
@@ -352,6 +504,7 @@ async function chargerArtistes() {
       bloc.appendChild(actions);
       liste.appendChild(bloc);
     });
+
   } catch {
     liste.textContent = "Erreur de chargement des artistes.";
   }
@@ -405,16 +558,20 @@ function afficherEdition(artiste, bloc) {
         option.textContent = t;
         champ.appendChild(option);
       });
+
     } else if (["presentation", "description_oeuvres"].includes(cle)) {
       champ = document.createElement("textarea");
+
     } else if (cle === "contact_public") {
       champ = document.createElement("select");
+
       ["", "Courriel", "Site Web", "Facebook", "Instagram", "Aucun"].forEach(v => {
         const option = document.createElement("option");
         option.value = v;
         option.textContent = v || "Non précisé";
         champ.appendChild(option);
       });
+
     } else {
       champ = document.createElement("input");
       champ.type = "text";
@@ -452,6 +609,7 @@ function afficherEdition(artiste, bloc) {
 
       alert("Profil modifié.");
       await chargerArtistes();
+
     } catch {
       alert("Erreur de communication.");
     }
@@ -482,6 +640,7 @@ async function changerStatutArtiste(id, statut) {
 
     alert("Statut modifié.");
     await chargerArtistes();
+
   } catch {
     alert("Erreur de communication.");
   }
@@ -506,6 +665,7 @@ async function supprimerArtiste(id) {
 
     alert("Profil supprimé. La candidature associée est conservée.");
     await Promise.all([chargerArtistes(), chargerCandidatures()]);
+
   } catch {
     alert("Erreur de communication.");
   }
@@ -530,6 +690,7 @@ async function supprimerCandidature(id) {
 
     alert("Candidature supprimée.");
     await chargerCandidatures();
+
   } catch {
     alert("Erreur de communication.");
   }
@@ -552,6 +713,7 @@ async function modifierStatut(id, statut) {
     }
 
     await Promise.all([chargerCandidatures(), chargerArtistes()]);
+
   } catch {
     alert("Erreur de communication avec le serveur.");
   }
@@ -576,6 +738,7 @@ async function publierArtiste(id) {
 
     alert("Le profil de l'artiste est maintenant publié !");
     await Promise.all([chargerCandidatures(), chargerArtistes()]);
+
   } catch {
     alert("Erreur de communication avec le serveur.");
   }
