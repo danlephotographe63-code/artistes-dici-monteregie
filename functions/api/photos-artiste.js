@@ -43,21 +43,28 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  let televersements = [];
-  let objetsR2 = [];
+  const objetsR2 = [];
+  const photosInserees = [];
+
+  let tokenHash = null;
+  let lienReserve = false;
 
   try {
     const formulaire = await request.formData();
     const token = formulaire.get("token");
 
-    if (typeof token !== "string" || token.length < 32 || token.length > 200) {
+    if (
+      typeof token !== "string" ||
+      token.length < 32 ||
+      token.length > 200
+    ) {
       return Response.json(
         { erreur: "Lien privé invalide." },
         { status: 400 }
       );
     }
 
-    const hash = await calculerHash(token);
+    tokenHash = await calculerHash(token);
 
     const lien = await env.DB.prepare(`
       SELECT artiste_id, candidature_id
@@ -67,7 +74,7 @@ export async function onRequestPost({ request, env }) {
         AND date_utilisation IS NULL
         AND date_expiration > CURRENT_TIMESTAMP
       LIMIT 1
-    `).bind(hash).first();
+    `).bind(tokenHash).first();
 
     if (!lien) {
       return Response.json(
@@ -90,7 +97,10 @@ export async function onRequestPost({ request, env }) {
         AND candidature_id = ?
         AND statut = 'Publie'
       LIMIT 1
-    `).bind(lien.artiste_id, lien.candidature_id).first();
+    `).bind(
+      lien.artiste_id,
+      lien.candidature_id
+    ).first();
 
     if (!artiste) {
       return Response.json(
@@ -110,7 +120,10 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    const total = fichiers.reduce((somme, fichier) => somme + fichier.size, 0);
+    const total = fichiers.reduce(
+      (somme, fichier) => somme + fichier.size,
+      0
+    );
 
     if (total > 10 * 1024 * 1024) {
       return Response.json(
@@ -118,6 +131,8 @@ export async function onRequestPost({ request, env }) {
         { status: 400 }
       );
     }
+
+    const televersements = [];
 
     for (const fichier of fichiers) {
       if (fichier.size > 2 * 1024 * 1024) {
@@ -136,21 +151,54 @@ export async function onRequestPost({ request, env }) {
         );
       }
 
-      televersements.push({ fichier, extension });
+      televersements.push({
+        fichier,
+        extension
+      });
     }
+
+    // Réserve le lien une seule fois, même en cas d'envois simultanés.
+    const reservation = await env.DB.prepare(`
+      UPDATE liens_photos_artistes
+      SET date_utilisation = CURRENT_TIMESTAMP
+      WHERE token_hash = ?
+        AND revoque = 0
+        AND date_utilisation IS NULL
+        AND date_expiration > CURRENT_TIMESTAMP
+    `).bind(tokenHash).run();
+
+    if (!reservation.meta || reservation.meta.changes !== 1) {
+      return Response.json(
+        { erreur: "Ce lien a déjà été utilisé ou n'est plus valide." },
+        { status: 403 }
+      );
+    }
+
+    lienReserve = true;
 
     for (const element of televersements) {
       const fichier = element.fichier;
-      const nom = fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
-      const cle = `candidatures/${lien.candidature_id}/${crypto.randomUUID()}.${element.extension}`;
 
-      await env.PHOTOS_BUCKET.put(cle, fichier.stream(), {
-        httpMetadata: { contentType: fichier.type }
-      });
+      const nom = fichier.name
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .slice(0, 100) || "photo";
+
+      const cle =
+        `candidatures/${artiste.candidature_id}/${crypto.randomUUID()}.${element.extension}`;
+
+      await env.PHOTOS_BUCKET.put(
+        cle,
+        fichier.stream(),
+        {
+          httpMetadata: {
+            contentType: fichier.type
+          }
+        }
+      );
 
       objetsR2.push(cle);
 
-      await env.DB.prepare(`
+      const resultat = await env.DB.prepare(`
         INSERT INTO photos_artistes (
           candidature_id,
           artiste_id,
@@ -162,22 +210,22 @@ export async function onRequestPost({ request, env }) {
         )
         VALUES (?, ?, ?, ?, ?, ?, 'En attente')
       `).bind(
-        lien.candidature_id,
-        lien.artiste_id,
+        artiste.candidature_id,
+        artiste.id,
         nom,
         cle,
         fichier.type,
         fichier.size
       ).run();
-    }
 
-    await env.DB.prepare(`
-      UPDATE liens_photos_artistes
-      SET date_utilisation = CURRENT_TIMESTAMP
-      WHERE token_hash = ?
-        AND date_utilisation IS NULL
-        AND revoque = 0
-    `).bind(hash).run();
+      const photoId = resultat.meta?.last_row_id;
+
+      if (!photoId) {
+        throw new Error("Impossible d'enregistrer la photo.");
+      }
+
+      photosInserees.push(photoId);
+    }
 
     return Response.json({
       message: "Photos reçues. Elles seront examinées par l'administrateur.",
@@ -185,14 +233,39 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
+    // Supprime les lignes ajoutées dans la base de données.
+    for (const id of photosInserees) {
+      try {
+        await env.DB.prepare(`
+          DELETE FROM photos_artistes
+          WHERE id = ?
+        `).bind(id).run();
+      } catch {}
+    }
+
+    // Supprime les fichiers ajoutés dans le stockage privé R2.
     for (const cle of objetsR2) {
       try {
         await env.PHOTOS_BUCKET.delete(cle);
       } catch {}
     }
 
+    // Permet de réessayer si le transfert a échoué.
+    if (lienReserve && tokenHash) {
+      try {
+        await env.DB.prepare(`
+          UPDATE liens_photos_artistes
+          SET date_utilisation = NULL
+          WHERE token_hash = ?
+            AND revoque = 0
+        `).bind(tokenHash).run();
+      } catch {}
+    }
+
     return Response.json(
-      { erreur: "Impossible de recevoir les photos. Veuillez réessayer." },
+      {
+        erreur: "Impossible de recevoir les photos. Veuillez réessayer."
+      },
       { status: 500 }
     );
   }
