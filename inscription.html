@@ -1,40 +1,386 @@
 
-<div class="champ">
-  <label for="photos">Photos de votre travail</label>
+<!DOCTYPE html>
+<html lang="fr-CA">
 
-  <p class="info-photos">
-    Vous pouvez joindre jusqu'à 10 photos.
-    Chaque photo doit avoir une taille maximale de 5 Mo,
-    pour un total maximal de 50 Mo.
-    Formats acceptés : JPG, PNG et WebP.
-    Vous pouvez remplacer vos photos avant l'envoi.
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="Inscription gratuite des artistes amateurs et professionnels de la Montérégie.">
+
+  <title>Inscription des artistes | Artistes d'ici – Montérégie</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #101010;
+      color: #f5f2e9;
+      margin: 0;
+      padding: 30px 15px;
+      line-height: 1.7;
+    }
+
+    main {
+      max-width: 700px;
+      margin: auto;
+      background: #191919;
+      border: 1px solid #9a7a35;
+      border-radius: 10px;
+      padding: 25px;
+    }
+
+    h1, h2 {
+      color: #e5cc83;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    p {
+      color: #d0ccc2;
+      line-height: 1.6;
+    }
+
+    .introduction {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      color: #e5cc83;
+    }
+
+    input:not([type="checkbox"]),
+    select,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 7px;
+      padding: 12px;
+      background: #101010;
+      color: white;
+      border: 1px solid #66552e;
+      border-radius: 5px;
+      font: inherit;
+    }
+
+    input[type="file"] {
+      cursor: pointer;
+    }
+
+    select option {
+      background: #191919;
+      color: white;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .info-photos {
+      margin-top: 8px;
+      color: #c9c1ae;
+      font-size: 13px;
+    }
+
+    #liste-photos {
+      color: #d0ccc2;
+      font-size: 13px;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .photo-ligne {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px;
+      margin-bottom: 7px;
+      border: 1px solid #66552e;
+      border-radius: 5px;
+    }
+
+    .photo-nom {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .bouton-retirer {
+      width: auto;
+      margin: 0;
+      padding: 7px 12px;
+      background: #713838;
+      color: white;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .bouton-retirer:hover {
+      background: #984747;
+    }
+
+    #erreur-photos {
+      color: #ff8585;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .autorisation {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 25px;
+      color: #d0ccc2;
+      font-size: 14px;
+    }
+
+    .autorisation input {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      margin-top: 4px;
+      accent-color: #c9a44c;
+    }
+
+    .politique {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .politique a {
+      color: #e5cc83;
+      text-decoration: underline;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 25px;
+      padding: 14px 25px;
+      background: #c9a44c;
+      color: #101010;
+      border: 0;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e5cc83;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #resultat {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .retour {
+      text-align: center;
+      margin-top: 25px;
+    }
+
+    a {
+      color: #e5cc83;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      .photo-ligne {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<main>
+
+  <h1>Inscription des artistes</h1>
+
+  <div class="introduction">
+    <p>
+      Artistes d'ici – Montérégie offre une vitrine entièrement
+      gratuite aux artistes amateurs et professionnels.
+      Chaque candidature est vérifiée avant publication.
+    </p>
+
+    <p style="margin-top: 12px;">
+      <strong style="color: #e5cc83;">
+        Aucun frais d'inscription et aucun abonnement obligatoire.
+      </strong>
+    </p>
+  </div>
+
+  <form id="formulaire">
+
+    <label>
+      Nom de l'artiste ou nom complet *
+      <input name="nom" required>
+    </label>
+
+    <label>
+      Adresse courriel *
+      <input type="email" name="courriel" required>
+    </label>
+
+    <label>
+      Discipline *
+      <select name="discipline" required>
+        <option value="">Choisir une discipline</option>
+        <option value="photographie">Photographie</option>
+        <option value="peinture">Peinture et dessin</option>
+        <option value="numerique">Arts numériques</option>
+      </select>
+    </label>
+
+    <label>
+      Municipalité *
+      <input name="municipalite" required>
+    </label>
+
+    <label>
+      Présentation de l'artiste *
+      <textarea
+        name="presentation"
+        required
+        placeholder="Présentez-vous et parlez-nous de votre parcours artistique."
+      ></textarea>
+    </label>
+
+    <label>
+      Site Web ou réseaux sociaux
+      <input
+        name="site_web"
+        placeholder="https://..."
+      >
+    </label>
+
+    <label>
+      Description des œuvres
+      <textarea
+        name="description_oeuvres"
+        placeholder="Décrivez vos créations et votre démarche artistique."
+      ></textarea>
+    </label>
+
+    <label>
+      Contact public souhaité
+      <select name="contact_public">
+        <option value="">Choisir</option>
+        <option value="Courriel">Courriel</option>
+        <option value="Site Web">Site Web</option>
+        <option value="Facebook">Facebook</option>
+        <option value="Instagram">Instagram</option>
+        <option value="Aucun">Aucun</option>
+      </select>
+    </label>
+
+    <label>
+      Photos de vos œuvres
+      <input
+        type="file"
+        id="photos"
+        name="photos"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+      >
+    </label>
+
+    <p class="info-photos">
+      Vous pouvez joindre jusqu'à 10 photos.
+      Chaque photo doit avoir une taille maximale de 5 Mo
+      (50 Mo au total).
+      Formats acceptés : JPG, PNG et WebP.
+      Vous pouvez retirer ou remplacer vos photos avant l'envoi.
+      Les photos seront vérifiées avant toute publication.
+    </p>
+
+    <div id="compteur-photos">
+      0 photo sur 10 sélectionnée.
+    </div>
+
+    <div id="liste-photos"></div>
+
+    <p id="erreur-photos" role="alert"></p>
+
+    <label class="autorisation">
+      <input
+        type="checkbox"
+        id="autorisation"
+        name="autorisation"
+        value="oui"
+        required
+      >
+
+      <span>
+        Je confirme avoir le droit de transmettre les renseignements
+        et les photos fournis et j'accepte leur vérification
+        avant toute publication.
+      </span>
+    </label>
+
+    <p class="politique">
+      En soumettant votre candidature, vous reconnaissez avoir
+      pris connaissance de notre
+      <a href="confidentialite.html" target="_blank" rel="noopener">
+        politique de confidentialité
+      </a>.
+    </p>
+
+    <button type="submit">
+      Envoyer ma candidature
+    </button>
+
+  </form>
+
+  <p id="resultat" role="status" aria-live="polite"></p>
+
+  <p class="retour">
+    <a href="artistes.html">
+      Retour au répertoire des artistes
+    </a>
   </p>
 
-  <input
-    type="file"
-    id="photos"
-    name="photos"
-    accept="image/jpeg,image/png,image/webp"
-    multiple
-  >
-
-  <p id="nombrePhotos" aria-live="polite">
-    Aucune photo sélectionnée.
-  </p>
-
-  <div id="listePhotos"></div>
-  <p id="erreurPhotos" role="alert"></p>
-</div>
+</main>
 
 <script>
+const formulaire = document.getElementById("formulaire");
 const champPhotos = document.getElementById("photos");
-const nombrePhotos = document.getElementById("nombrePhotos");
-const listePhotos = document.getElementById("listePhotos");
-const erreurPhotos = document.getElementById("erreurPhotos");
+const listePhotos = document.getElementById("liste-photos");
+const compteurPhotos = document.getElementById("compteur-photos");
+const erreurPhotos = document.getElementById("erreur-photos");
+const resultat = document.getElementById("resultat");
 
-const nombreMaximal = 10;
 const tailleMaximale = 5 * 1024 * 1024;
 const tailleTotaleMaximale = 50 * 1024 * 1024;
+const nombreMaximal = 10;
 
 let photosSelectionnees = [];
 
@@ -43,73 +389,35 @@ function formaterTaille(octets) {
 }
 
 function verifierPhotos(fichiers) {
+
   if (fichiers.length > nombreMaximal) {
-    return "Vous pouvez sélectionner un maximum de 10 photos.";
+    return "Maximum de 10 photos autorisées.";
   }
 
   let total = 0;
 
   for (const fichier of fichiers) {
+
     if (!["image/jpeg", "image/png", "image/webp"].includes(fichier.type)) {
-      return "Format non accepté : " + fichier.name;
+      return "Format non accepté pour la photo : " + fichier.name;
     }
 
     if (fichier.size > tailleMaximale) {
-      return "La photo " + fichier.name + " dépasse 5 Mo.";
+      return `La photo "${fichier.name}" dépasse la limite de 5 Mo.`;
     }
 
     total += fichier.size;
   }
 
   if (total > tailleTotaleMaximale) {
-    return "Le total des photos dépasse 50 Mo.";
+    return "Le total des photos dépasse la limite de 50 Mo.";
   }
 
   return null;
 }
 
-function actualiserPhotos() {
-  listePhotos.innerHTML = "";
-
-  if (photosSelectionnees.length === 0) {
-    nombrePhotos.textContent = "Aucune photo sélectionnée.";
-    return;
-  }
-
-  const total = photosSelectionnees.reduce(
-    (somme, fichier) => somme + fichier.size,
-    0
-  );
-
-  nombrePhotos.textContent =
-    photosSelectionnees.length + " photo(s) sélectionnée(s) sur 10 — " +
-    formaterTaille(total) + " sur 50 Mo.";
-
-  photosSelectionnees.forEach((fichier, index) => {
-    const ligne = document.createElement("div");
-    ligne.style.margin = "8px 0";
-
-    const nom = document.createElement("span");
-    nom.textContent = fichier.name + " (" +
-      formaterTaille(fichier.size) + ") ";
-
-    const bouton = document.createElement("button");
-    bouton.type = "button";
-    bouton.textContent = "Retirer";
-
-    bouton.addEventListener("click", () => {
-      photosSelectionnees.splice(index, 1);
-      actualiserPhotos();
-      mettreAJourChampFichiers();
-    });
-
-    ligne.appendChild(nom);
-    ligne.appendChild(bouton);
-    listePhotos.appendChild(ligne);
-  });
-}
-
 function mettreAJourChampFichiers() {
+
   const transfert = new DataTransfer();
 
   photosSelectionnees.forEach(fichier => {
@@ -119,8 +427,57 @@ function mettreAJourChampFichiers() {
   champPhotos.files = transfert.files;
 }
 
-champPhotos.addEventListener("change", function () {
-  const nouvellesPhotos = Array.from(this.files);
+function actualiserPhotos() {
+
+  listePhotos.innerHTML = "";
+
+  const nombre = photosSelectionnees.length;
+
+  const total = photosSelectionnees.reduce(
+    (somme, fichier) => somme + fichier.size,
+    0
+  );
+
+  compteurPhotos.textContent =
+    nombre + " photo(s) sur 10 sélectionnée(s) — " +
+    formaterTaille(total) + " sur 50 Mo.";
+
+  photosSelectionnees.forEach((fichier, index) => {
+
+    const ligne = document.createElement("div");
+    ligne.className = "photo-ligne";
+
+    const nom = document.createElement("span");
+    nom.className = "photo-nom";
+    nom.textContent =
+      fichier.name + " (" + formaterTaille(fichier.size) + ")";
+
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "bouton-retirer";
+    bouton.textContent = "Retirer";
+
+    bouton.addEventListener("click", function() {
+
+      photosSelectionnees.splice(index, 1);
+
+      mettreAJourChampFichiers();
+      actualiserPhotos();
+
+      erreurPhotos.textContent = "";
+      resultat.textContent = "";
+    });
+
+    ligne.appendChild(nom);
+    ligne.appendChild(bouton);
+
+    listePhotos.appendChild(ligne);
+  });
+}
+
+champPhotos.addEventListener("change", function() {
+
+  const nouvellesPhotos = Array.from(champPhotos.files);
 
   const combinaison = [
     ...photosSelectionnees,
@@ -130,15 +487,102 @@ champPhotos.addEventListener("change", function () {
   const erreur = verifierPhotos(combinaison);
 
   if (erreur) {
+
     erreurPhotos.textContent = erreur;
+
     mettreAJourChampFichiers();
+
     return;
   }
 
+  // Éviter d'ajouter deux fois le même fichier.
+  for (const fichier of nouvellesPhotos) {
+
+    const existe = photosSelectionnees.some(element =>
+      element.name === fichier.name &&
+      element.size === fichier.size &&
+      element.lastModified === fichier.lastModified
+    );
+
+    if (!existe) {
+      photosSelectionnees.push(fichier);
+    }
+  }
+
   erreurPhotos.textContent = "";
-  photosSelectionnees = combinaison;
+  resultat.textContent = "";
 
   mettreAJourChampFichiers();
   actualiserPhotos();
 });
+
+formulaire.addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  const bouton = formulaire.querySelector('button[type="submit"]');
+
+  mettreAJourChampFichiers();
+
+  const erreur = verifierPhotos(photosSelectionnees);
+
+  if (erreur) {
+    erreurPhotos.textContent = erreur;
+    return;
+  }
+
+  erreurPhotos.textContent = "";
+  bouton.disabled = true;
+  bouton.textContent = "Envoi en cours...";
+  resultat.textContent = "";
+
+  const donnees = new FormData(formulaire);
+
+  try {
+
+    const reponse = await fetch("/api/candidatures", {
+      method: "POST",
+      body: donnees
+    });
+
+    const retour = await reponse.json();
+
+    if (!reponse.ok) {
+      throw new Error(
+        retour.erreur || "Erreur lors de l'envoi."
+      );
+    }
+
+    formulaire.reset();
+
+    photosSelectionnees = [];
+
+    mettreAJourChampFichiers();
+    actualiserPhotos();
+
+    resultat.textContent =
+      "Votre candidature et vos " +
+      retour.photosRecues +
+      " photo(s) ont bien été reçues. Elles seront examinées avant toute publication.";
+
+    resultat.style.color = "#8bd49a";
+
+  } catch (erreur) {
+
+    resultat.textContent =
+      erreur.message || "Une erreur est survenue. Veuillez réessayer.";
+
+    resultat.style.color = "#ff8585";
+
+  } finally {
+
+    bouton.disabled = false;
+    bouton.textContent = "Envoyer ma candidature";
+  }
+});
+
+actualiserPhotos();
 </script>
+
+</body>
+</html>
