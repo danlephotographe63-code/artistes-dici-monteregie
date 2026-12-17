@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr-CA">
 <head>
@@ -499,6 +498,16 @@ async function chargerArtistes() {
         actions.appendChild(
           creerBouton("Supprimer le profil", () => supprimerArtiste(artiste.id), "rouge")
         );
+
+        // NOUVEAU : bouton de création de lien privé pour les artistes publiés.
+        if (artiste.statut === "Publie") {
+          actions.appendChild(
+            creerBouton(
+              "Créer un lien privé pour les photos",
+              () => creerLienPhoto(artiste.id)
+            )
+          );
+        }
       }
 
       bloc.appendChild(actions);
@@ -507,6 +516,44 @@ async function chargerArtistes() {
 
   } catch {
     liste.textContent = "Erreur de chargement des artistes.";
+  }
+}
+
+// NOUVEAU : création du lien privé d'ajout de photos.
+async function creerLienPhoto(id) {
+  if (!id || PROFILS_PROTEGES.includes(Number(id))) {
+    alert("Ce profil ne peut pas recevoir de lien privé.");
+    return;
+  }
+
+  if (!confirm("Créer un lien privé permettant à cet artiste d'ajouter des photos ? Le lien sera valide pendant 7 jours et utilisable une seule fois.")) {
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/admin/creer-lien-photo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Impossible de créer le lien privé.");
+      return;
+    }
+
+    if (!resultat.lien) {
+      alert("Le serveur n'a pas retourné de lien.");
+      return;
+    }
+
+    const lienComplet = new URL(resultat.lien, window.location.origin).href;
+    prompt("Voici le lien privé à transmettre à l'artiste :", lienComplet);
+
+  } catch {
+    alert("Erreur de communication avec le serveur lors de la création du lien.");
   }
 }
 
