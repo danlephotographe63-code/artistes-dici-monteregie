@@ -110,6 +110,18 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    const totalPhotos = fichiers.reduce(
+      (somme, fichier) => somme + fichier.size,
+      0
+    );
+
+    if (totalPhotos > 25 * 1024 * 1024) {
+      return Response.json(
+        { erreur: "Le total des photos ne doit pas dépasser 25 Mo." },
+        { status: 400 }
+      );
+    }
+
     const typesAcceptes = {
       "image/jpeg": {
         extension: "jpg",
@@ -141,9 +153,9 @@ export async function onRequestPost({ request, env }) {
     const photosPreparees = [];
 
     for (const fichier of fichiers) {
-      if (fichier.size > 2 * 1024 * 1024) {
+      if (fichier.size > 5 * 1024 * 1024) {
         return Response.json(
-          { erreur: `La photo "${fichier.name}" dépasse la limite de 2 Mo.` },
+          { erreur: `La photo "${fichier.name}" dépasse la limite de 5 Mo.` },
           { status: 400 }
         );
       }
