@@ -274,7 +274,8 @@
 
     <p class="info-photos">
       Vous pouvez joindre jusqu'à 5 photos.
-      Chaque photo doit avoir une taille maximale de 2 Mo.
+      Chaque photo doit avoir une taille maximale de 5 Mo
+      (25 Mo au total).
       Formats acceptés : JPG, PNG et WebP.
       Les photos seront vérifiées avant toute publication.
     </p>
@@ -327,30 +328,46 @@ const champPhotos = document.getElementById("photos");
 const listePhotos = document.getElementById("liste-photos");
 const resultat = document.getElementById("resultat");
 
-const tailleMaximale = 2 * 1024 * 1024;
+const tailleMaximale = 5 * 1024 * 1024;
+const tailleTotaleMaximale = 25 * 1024 * 1024;
 const nombreMaximal = 5;
+
+function verifierPhotos(fichiers) {
+  if (fichiers.length > nombreMaximal) {
+    return "Maximum de 5 photos autorisées.";
+  }
+
+  for (const fichier of fichiers) {
+    if (fichier.size > tailleMaximale) {
+      return `La photo "${fichier.name}" dépasse la limite de 5 Mo.`;
+    }
+  }
+
+  const total = fichiers.reduce(
+    (somme, fichier) => somme + fichier.size,
+    0
+  );
+
+  if (total > tailleTotaleMaximale) {
+    return "Le total des photos dépasse la limite de 25 Mo.";
+  }
+
+  return null;
+}
 
 champPhotos.addEventListener("change", function() {
   const fichiers = Array.from(champPhotos.files);
 
   listePhotos.textContent = "";
+  resultat.textContent = "";
 
-  if (fichiers.length > nombreMaximal) {
+  const erreur = verifierPhotos(fichiers);
+
+  if (erreur) {
     champPhotos.value = "";
-    resultat.textContent = "Maximum de 5 photos autorisées.";
+    resultat.textContent = erreur;
     resultat.style.color = "#ff8585";
     return;
-  }
-
-  for (const fichier of fichiers) {
-    if (fichier.size > tailleMaximale) {
-      champPhotos.value = "";
-      resultat.textContent =
-        `La photo "${fichier.name}" dépasse la limite de 2 Mo.`;
-      resultat.style.color = "#ff8585";
-      listePhotos.textContent = "";
-      return;
-    }
   }
 
   if (fichiers.length > 0) {
@@ -358,39 +375,25 @@ champPhotos.addEventListener("change", function() {
       fichiers.length + " photo(s) sélectionnée(s) : " +
       fichiers.map(f => f.name).join(", ");
   }
-
-  resultat.textContent = "";
 });
 
 formulaire.addEventListener("submit", async function(e) {
   e.preventDefault();
 
   const bouton = formulaire.querySelector("button");
+  const fichiers = Array.from(champPhotos.files);
+
+  const erreur = verifierPhotos(fichiers);
+
+  if (erreur) {
+    resultat.textContent = erreur;
+    resultat.style.color = "#ff8585";
+    return;
+  }
 
   bouton.disabled = true;
   bouton.textContent = "Envoi en cours...";
   resultat.textContent = "";
-
-  const fichiers = Array.from(champPhotos.files);
-
-  if (fichiers.length > nombreMaximal) {
-    resultat.textContent = "Maximum de 5 photos autorisées.";
-    resultat.style.color = "#ff8585";
-    bouton.disabled = false;
-    bouton.textContent = "Envoyer ma candidature";
-    return;
-  }
-
-  for (const fichier of fichiers) {
-    if (fichier.size > tailleMaximale) {
-      resultat.textContent =
-        `La photo "${fichier.name}" dépasse la limite de 2 Mo.`;
-      resultat.style.color = "#ff8585";
-      bouton.disabled = false;
-      bouton.textContent = "Envoyer ma candidature";
-      return;
-    }
-  }
 
   const donnees = new FormData(formulaire);
 
