@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const id = Number(url.searchParams.get("id"));
 
-  if (!Number.isInteger(id) || id < 1) {
+  if (!Number.isSafeInteger(id) || id < 1) {
     return Response.json(
       { erreur: "Identifiant d'artiste invalide." },
       { status: 400 }
@@ -18,13 +18,14 @@ export async function onRequestGet({ request, env }) {
   }
 
   try {
-    const artiste = await env.DB.prepare(
-      `SELECT id, nom, discipline, municipalite,
-              presentation, site_web, photo,
-              description_oeuvres, contact_public
-       FROM artistes
-       WHERE id = ? AND statut = 'Publie'`
-    ).bind(id).first();
+    const artiste = await env.DB.prepare(`
+      SELECT id, nom, discipline, municipalite,
+             presentation, site_web, photo,
+             description_oeuvres, contact_public,
+             candidature_id
+      FROM artistes
+      WHERE id = ? AND statut = 'Publie'
+    `).bind(id).first();
 
     if (!artiste) {
       return Response.json(
@@ -32,6 +33,25 @@ export async function onRequestGet({ request, env }) {
         { status: 404 }
       );
     }
+
+    const resultatPhotos = await env.DB.prepare(`
+      SELECT p.id, p.nom_fichier
+      FROM photos_artistes p
+      INNER JOIN artistes a
+        ON a.candidature_id = p.candidature_id
+      WHERE a.id = ?
+        AND a.statut = 'Publie'
+        AND p.statut = 'Approuvée'
+      ORDER BY p.date_reception ASC
+    `).bind(id).all();
+
+    artiste.photos = (resultatPhotos.results || []).map(photo => ({
+      id: photo.id,
+      nom_fichier: photo.nom_fichier,
+      url: `/api/photo-artiste?id=${encodeURIComponent(photo.id)}`
+    }));
+
+    delete artiste.candidature_id;
 
     return Response.json(artiste);
 
