@@ -72,6 +72,10 @@
       font: inherit;
     }
 
+    input[type="file"] {
+      cursor: pointer;
+    }
+
     select option {
       background: #191919;
       color: white;
@@ -80,6 +84,19 @@
     textarea {
       min-height: 120px;
       resize: vertical;
+    }
+
+    .info-photos {
+      margin-top: 8px;
+      color: #c9c1ae;
+      font-size: 13px;
+    }
+
+    #liste-photos {
+      color: #d0ccc2;
+      font-size: 13px;
+      margin-top: 8px;
+      overflow-wrap: anywhere;
     }
 
     .autorisation {
@@ -244,6 +261,26 @@
       </select>
     </label>
 
+    <label>
+      Photos de vos œuvres
+      <input
+        type="file"
+        id="photos"
+        name="photos"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+      >
+    </label>
+
+    <p class="info-photos">
+      Vous pouvez joindre jusqu'à 5 photos.
+      Chaque photo doit avoir une taille maximale de 2 Mo.
+      Formats acceptés : JPG, PNG et WebP.
+      Les photos seront vérifiées avant toute publication.
+    </p>
+
+    <div id="liste-photos"></div>
+
     <label class="autorisation">
       <input
         type="checkbox"
@@ -255,7 +292,8 @@
 
       <span>
         Je confirme avoir le droit de transmettre les renseignements
-        fournis et j'accepte leur vérification avant toute publication.
+        et les photos fournis et j'accepte leur vérification
+        avant toute publication.
       </span>
     </label>
 
@@ -284,30 +322,82 @@
 </main>
 
 <script>
-document.getElementById("formulaire").addEventListener("submit", async function(e) {
+const formulaire = document.getElementById("formulaire");
+const champPhotos = document.getElementById("photos");
+const listePhotos = document.getElementById("liste-photos");
+const resultat = document.getElementById("resultat");
 
+const tailleMaximale = 2 * 1024 * 1024;
+const nombreMaximal = 5;
+
+champPhotos.addEventListener("change", function() {
+  const fichiers = Array.from(champPhotos.files);
+
+  listePhotos.textContent = "";
+
+  if (fichiers.length > nombreMaximal) {
+    champPhotos.value = "";
+    resultat.textContent = "Maximum de 5 photos autorisées.";
+    resultat.style.color = "#ff8585";
+    return;
+  }
+
+  for (const fichier of fichiers) {
+    if (fichier.size > tailleMaximale) {
+      champPhotos.value = "";
+      resultat.textContent =
+        `La photo "${fichier.name}" dépasse la limite de 2 Mo.`;
+      resultat.style.color = "#ff8585";
+      listePhotos.textContent = "";
+      return;
+    }
+  }
+
+  if (fichiers.length > 0) {
+    listePhotos.textContent =
+      fichiers.length + " photo(s) sélectionnée(s) : " +
+      fichiers.map(f => f.name).join(", ");
+  }
+
+  resultat.textContent = "";
+});
+
+formulaire.addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const formulaire = e.target;
   const bouton = formulaire.querySelector("button");
-  const resultat = document.getElementById("resultat");
 
   bouton.disabled = true;
   bouton.textContent = "Envoi en cours...";
   resultat.textContent = "";
 
-  const donnees = Object.fromEntries(
-    new FormData(formulaire).entries()
-  );
+  const fichiers = Array.from(champPhotos.files);
+
+  if (fichiers.length > nombreMaximal) {
+    resultat.textContent = "Maximum de 5 photos autorisées.";
+    resultat.style.color = "#ff8585";
+    bouton.disabled = false;
+    bouton.textContent = "Envoyer ma candidature";
+    return;
+  }
+
+  for (const fichier of fichiers) {
+    if (fichier.size > tailleMaximale) {
+      resultat.textContent =
+        `La photo "${fichier.name}" dépasse la limite de 2 Mo.`;
+      resultat.style.color = "#ff8585";
+      bouton.disabled = false;
+      bouton.textContent = "Envoyer ma candidature";
+      return;
+    }
+  }
+
+  const donnees = new FormData(formulaire);
 
   try {
-
     const reponse = await fetch("/api/candidatures", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(donnees)
+      body: donnees
     });
 
     const retour = await reponse.json();
@@ -319,26 +409,25 @@ document.getElementById("formulaire").addEventListener("submit", async function(
     }
 
     formulaire.reset();
+    listePhotos.textContent = "";
 
     resultat.textContent =
-      "Votre candidature a bien été reçue. Elle sera examinée avant publication.";
+      "Votre candidature et vos " +
+      retour.photosRecues +
+      " photo(s) ont bien été reçues. Elles seront examinées avant toute publication.";
 
     resultat.style.color = "#8bd49a";
 
   } catch (erreur) {
-
     resultat.textContent =
       erreur.message || "Une erreur est survenue. Veuillez réessayer.";
 
     resultat.style.color = "#ff8585";
 
   } finally {
-
     bouton.disabled = false;
     bouton.textContent = "Envoyer ma candidature";
-
   }
-
 });
 </script>
 
