@@ -1,0 +1,199 @@
+
+async function calculerHash(token) {
+  const donnees = new TextEncoder().encode(token);
+  const hash = await crypto.subtle.digest("SHA-256", donnees);
+
+  return Array.from(new Uint8Array(hash))
+    .map(octet => octet.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function verifierImage(fichier) {
+  const debut = new Uint8Array(
+    await fichier.slice(0, 12).arrayBuffer()
+  );
+
+  const jpeg =
+    debut[0] === 0xff &&
+    debut[1] === 0xd8 &&
+    debut[2] === 0xff;
+
+  const png =
+    debut[0] === 0x89 &&
+    debut[1] === 0x50 &&
+    debut[2] === 0x4e &&
+    debut[3] === 0x47;
+
+  const webp =
+    String.fromCharCode(...debut.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...debut.slice(8, 12)) === "WEBP";
+
+  if (jpeg && fichier.type === "image/jpeg") return "jpg";
+  if (png && fichier.type === "image/png") return "png";
+  if (webp && fichier.type === "image/webp") return "webp";
+
+  return null;
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.DB || !env.PHOTOS_BUCKET) {
+    return Response.json(
+      { erreur: "Configuration du stockage manquante." },
+      { status: 500 }
+    );
+  }
+
+  let televersements = [];
+  let objetsR2 = [];
+
+  try {
+    const formulaire = await request.formData();
+    const token = formulaire.get("token");
+
+    if (typeof token !== "string" || token.length < 32 || token.length > 200) {
+      return Response.json(
+        { erreur: "Lien privé invalide." },
+        { status: 400 }
+      );
+    }
+
+    const hash = await calculerHash(token);
+
+    const lien = await env.DB.prepare(`
+      SELECT artiste_id, candidature_id
+      FROM liens_photos_artistes
+      WHERE token_hash = ?
+        AND revoque = 0
+        AND date_utilisation IS NULL
+        AND date_expiration > CURRENT_TIMESTAMP
+      LIMIT 1
+    `).bind(hash).first();
+
+    if (!lien) {
+      return Response.json(
+        { erreur: "Ce lien est invalide, expiré ou déjà utilisé." },
+        { status: 403 }
+      );
+    }
+
+    if ([1, 3].includes(Number(lien.artiste_id))) {
+      return Response.json(
+        { erreur: "Ce profil est protégé." },
+        { status: 403 }
+      );
+    }
+
+    const artiste = await env.DB.prepare(`
+      SELECT id, candidature_id
+      FROM artistes
+      WHERE id = ?
+        AND candidature_id = ?
+        AND statut = 'Publie'
+      LIMIT 1
+    `).bind(lien.artiste_id, lien.candidature_id).first();
+
+    if (!artiste) {
+      return Response.json(
+        { erreur: "Profil d'artiste introuvable ou non publié." },
+        { status: 404 }
+      );
+    }
+
+    const fichiers = formulaire.getAll("photos").filter(
+      fichier => fichier instanceof File && fichier.size > 0
+    );
+
+    if (fichiers.length < 1 || fichiers.length > 5) {
+      return Response.json(
+        { erreur: "Vous devez envoyer de 1 à 5 photos." },
+        { status: 400 }
+      );
+    }
+
+    const total = fichiers.reduce((somme, fichier) => somme + fichier.size, 0);
+
+    if (total > 10 * 1024 * 1024) {
+      return Response.json(
+        { erreur: "Le total des photos ne doit pas dépasser 10 Mo." },
+        { status: 400 }
+      );
+    }
+
+    for (const fichier of fichiers) {
+      if (fichier.size > 2 * 1024 * 1024) {
+        return Response.json(
+          { erreur: "Chaque photo doit peser au maximum 2 Mo." },
+          { status: 400 }
+        );
+      }
+
+      const extension = await verifierImage(fichier);
+
+      if (!extension) {
+        return Response.json(
+          { erreur: "Format invalide. Utilisez JPG, PNG ou WebP." },
+          { status: 400 }
+        );
+      }
+
+      televersements.push({ fichier, extension });
+    }
+
+    for (const element of televersements) {
+      const fichier = element.fichier;
+      const nom = fichier.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
+      const cle = `candidatures/${lien.candidature_id}/${crypto.randomUUID()}.${element.extension}`;
+
+      await env.PHOTOS_BUCKET.put(cle, fichier.stream(), {
+        httpMetadata: { contentType: fichier.type }
+      });
+
+      objetsR2.push(cle);
+
+      await env.DB.prepare(`
+        INSERT INTO photos_artistes (
+          candidature_id,
+          artiste_id,
+          nom_fichier,
+          cle_r2,
+          type_mime,
+          taille_octets,
+          statut
+        )
+        VALUES (?, ?, ?, ?, ?, ?, 'En attente')
+      `).bind(
+        lien.candidature_id,
+        lien.artiste_id,
+        nom,
+        cle,
+        fichier.type,
+        fichier.size
+      ).run();
+    }
+
+    await env.DB.prepare(`
+      UPDATE liens_photos_artistes
+      SET date_utilisation = CURRENT_TIMESTAMP
+      WHERE token_hash = ?
+        AND date_utilisation IS NULL
+        AND revoque = 0
+    `).bind(hash).run();
+
+    return Response.json({
+      message: "Photos reçues. Elles seront examinées par l'administrateur.",
+      nombre: televersements.length
+    });
+
+  } catch (error) {
+    for (const cle of objetsR2) {
+      try {
+        await env.PHOTOS_BUCKET.delete(cle);
+      } catch {}
+    }
+
+    return Response.json(
+      { erreur: "Impossible de recevoir les photos. Veuillez réessayer." },
+      { status: 500 }
+    );
+  }
+}
