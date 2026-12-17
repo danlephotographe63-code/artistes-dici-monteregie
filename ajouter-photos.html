@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -93,7 +92,7 @@
     </p>
 
     <p class="note">
-      Maximum 5 photos, 2 Mo par photo.
+      Maximum 5 photos, 5 Mo par photo (25 Mo au total).
       Formats acceptés : JPG, PNG et WebP.
     </p>
 
@@ -145,13 +144,13 @@
         (somme, fichier) => somme + fichier.size, 0
       );
 
-      if (fichiers.some(fichier => fichier.size > 2 * 1024 * 1024)) {
-        message.textContent = "Chaque photo doit peser au maximum 2 Mo.";
+      if (fichiers.some(fichier => fichier.size > 5 * 1024 * 1024)) {
+        message.textContent = "Chaque photo doit peser au maximum 5 Mo.";
         return;
       }
 
-      if (total > 10 * 1024 * 1024) {
-        message.textContent = "Le total des photos dépasse 10 Mo.";
+      if (total > 25 * 1024 * 1024) {
+        message.textContent = "Le total des photos dépasse 25 Mo.";
         return;
       }
 
