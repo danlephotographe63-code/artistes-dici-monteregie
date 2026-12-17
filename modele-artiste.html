@@ -238,7 +238,6 @@
   </section>
 
   <main>
-
     <p id="message">Chargement du profil de l'artiste...</p>
 
     <div id="contenu" hidden>
@@ -271,7 +270,6 @@
         Retour au répertoire des artistes
       </a>
     </div>
-
   </main>
 
   <div class="agrandissement" id="agrandissement">
@@ -296,7 +294,6 @@
 
   <script>
     async function chargerArtiste() {
-
       const message = document.getElementById("message");
       const contenu = document.getElementById("contenu");
       const galerie = document.getElementById("galerie");
@@ -311,7 +308,6 @@
       }
 
       try {
-
         const reponse = await fetch(
           `/api/artiste?id=${encodeURIComponent(id)}`
         );
@@ -344,111 +340,85 @@
         document.getElementById("municipalite").textContent =
           artiste.municipalite || "";
 
-        // Les 10 photos de Daniel Dulude
-        const photosDaniel = [
-          {
-            fichier: "01-moineau.jpg",
-            titre: "Le moineau"
-          },
-          {
-            fichier: "02-grange-paysage.jpg",
-            titre: "Grange et paysage"
-          },
-          {
-            fichier: "03-cheval-portrait.jpg",
-            titre: "Portrait de cheval"
-          },
-          {
-            fichier: "04-coucher-soleil.jpg",
-            titre: "Coucher de soleil"
-          },
-          {
-            fichier: "05-deux-chevaux.jpg",
-            titre: "Deux chevaux"
-          },
-          {
-            fichier: "06-colibri.jpg",
-            titre: "Le colibri"
-          },
-          {
-            fichier: "07-ecureuil.jpg",
-            titre: "L'écureuil"
-          },
-          {
-            fichier: "08-oisillons.jpg",
-            titre: "Les oisillons"
-          },
-          {
-            fichier: "09-chevreuil.jpg",
-            titre: "Le chevreuil"
-          },
-          {
-            fichier: "10-cowgirl-cheval.jpg",
-            titre: "Cowgirl et cheval"
-          }
-        ];
-
-        // Afficher les 10 photos pour le profil de Daniel (ID 3)
-        if (Number(artiste.id) === 3) {
-
-          photosDaniel.forEach(function (photo) {
-
-            const cadre = document.createElement("figure");
-            cadre.className = "photo";
-
-            const image = document.createElement("img");
-            image.src = photo.fichier;
-            image.alt = photo.titre + " - " + artiste.nom;
-            image.loading = "lazy";
-
-            image.addEventListener("click", function () {
-              ouvrirImage(photo.fichier, photo.titre);
-            });
-
-            const legende = document.createElement("figcaption");
-            legende.textContent = photo.titre;
-
-            cadre.appendChild(image);
-            cadre.appendChild(legende);
-
-            galerie.appendChild(cadre);
-
-          });
-
-        } else if (artiste.photo) {
-
-          // Pour les autres artistes, afficher leur photo enregistrée
+        function ajouterPhoto(fichier, titre) {
           const cadre = document.createElement("figure");
           cadre.className = "photo";
 
           const image = document.createElement("img");
-          image.src = artiste.photo;
-          image.alt = "Œuvre de " + (artiste.nom || "l'artiste");
+          image.src = fichier;
+          image.alt = titre + " - " + (artiste.nom || "Artiste");
           image.loading = "lazy";
 
           image.addEventListener("click", function () {
-            ouvrirImage(artiste.photo, image.alt);
+            ouvrirImage(fichier, image.alt);
           });
 
+          const legende = document.createElement("figcaption");
+          legende.textContent = titre;
+
           cadre.appendChild(image);
-          galerie.appendChild(cadre);
-
-        } else {
-
-          const cadre = document.createElement("div");
-          cadre.className = "photo";
-          cadre.textContent =
-            "Les photos de l'artiste seront ajoutées ici.";
-
+          cadre.appendChild(legende);
           galerie.appendChild(cadre);
         }
 
-        // Afficher le site Web si l'artiste l'a autorisé
+        // Les 10 photos originales du profil ID 3.
+        const photosDaniel = [
+          { fichier: "01-moineau.jpg", titre: "Le moineau" },
+          { fichier: "02-grange-paysage.jpg", titre: "Grange et paysage" },
+          { fichier: "03-cheval-portrait.jpg", titre: "Portrait de cheval" },
+          { fichier: "04-coucher-soleil.jpg", titre: "Coucher de soleil" },
+          { fichier: "05-deux-chevaux.jpg", titre: "Deux chevaux" },
+          { fichier: "06-colibri.jpg", titre: "Le colibri" },
+          { fichier: "07-ecureuil.jpg", titre: "L'écureuil" },
+          { fichier: "08-oisillons.jpg", titre: "Les oisillons" },
+          { fichier: "09-chevreuil.jpg", titre: "Le chevreuil" },
+          { fichier: "10-cowgirl-cheval.jpg", titre: "Cowgirl et cheval" }
+        ];
+
+        if (Number(artiste.id) === 3) {
+          photosDaniel.forEach(function (photo) {
+            ajouterPhoto(photo.fichier, photo.titre);
+          });
+
+        } else {
+          let nombrePhotos = 0;
+
+          // Photo déjà enregistrée dans le profil.
+          if (artiste.photo) {
+            ajouterPhoto(
+              artiste.photo,
+              "Œuvre de " + (artiste.nom || "l'artiste")
+            );
+            nombrePhotos++;
+          }
+
+          // Photos approuvées uniquement.
+          if (Array.isArray(artiste.photos)) {
+            artiste.photos.forEach(function (photo) {
+              if (photo && photo.id && photo.url) {
+                ajouterPhoto(
+                  photo.url,
+                  photo.nom_fichier || "Œuvre de l'artiste"
+                );
+                nombrePhotos++;
+              }
+            });
+          }
+
+          if (nombrePhotos === 0) {
+            const cadre = document.createElement("div");
+            cadre.className = "photo";
+            cadre.textContent =
+              "Les photos de l'artiste seront ajoutées ici.";
+            galerie.appendChild(cadre);
+          }
+        }
+
+        // Site Web autorisé par l'artiste.
         if (
           artiste.contact_public === "Site Web" &&
           artiste.site_web
         ) {
-
           let adresse = artiste.site_web.trim();
 
           if (!/^https?:\/\//i.test(adresse)) {
@@ -456,16 +426,13 @@
           }
 
           try {
-
             const url = new URL(adresse);
 
             if (
               url.protocol === "https:" ||
               url.protocol === "http:"
             ) {
-
               const lien = document.createElement("a");
-
               lien.href = url.href;
               lien.textContent = "Visiter le site Web de l'artiste";
               lien.target = "_blank";
@@ -476,7 +443,6 @@
               document.getElementById("section-contact").hidden =
                 false;
             }
-
           } catch (erreur) {
             console.warn("Adresse Web invalide.");
           }
@@ -495,7 +461,6 @@
         contenu.hidden = false;
 
       } catch (erreur) {
-
         message.textContent =
           "Impossible de charger ce profil. Vérifiez le lien ou réessayez plus tard.";
 
