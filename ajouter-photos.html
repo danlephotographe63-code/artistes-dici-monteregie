@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajouter mes photos – Artistes d'ici</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 15px;
+      background: #111;
+      color: #eee;
+      font-family: Arial, sans-serif;
+    }
+
+    .conteneur {
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 35px;
+      background: #202020;
+      border: 1px solid #b99a50;
+      border-radius: 12px;
+    }
+
+    h1 {
+      color: #d5b45b;
+      text-align: center;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      margin: 25px 0 10px;
+      font-weight: bold;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 14px;
+      background: #333;
+      color: white;
+      border-radius: 6px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px;
+      background: #c5a34d;
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin-top: 20px;
+      padding: 12px;
+      line-height: 1.5;
+    }
+
+    .note {
+      color: #c9b77e;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="conteneur">
+    <h1>Ajouter mes photos</h1>
+
+    <p>
+      Bienvenue dans votre espace privé!
+      Vous pouvez nous transmettre de nouvelles photos
+      de vos œuvres pour enrichir votre profil.
+    </p>
+
+    <p class="note">
+      Maximum 5 photos, 2 Mo par photo.
+      Formats acceptés : JPG, PNG et WebP.
+    </p>
+
+    <form id="formulairePhotos">
+      <label for="photos">Sélectionnez vos photos :</label>
+
+      <input
+        type="file"
+        id="photos"
+        name="photos"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        required
+      >
+
+      <button type="submit" id="envoyer">
+        Envoyer mes photos
+      </button>
+    </form>
+
+    <div id="message" role="status"></div>
+  </main>
+
+  <script>
+    const formulaire = document.getElementById("formulairePhotos");
+    const champPhotos = document.getElementById("photos");
+    const bouton = document.getElementById("envoyer");
+    const message = document.getElementById("message");
+
+    const token = new URLSearchParams(window.location.search).get("token");
+
+    if (!token) {
+      formulaire.hidden = true;
+      message.textContent =
+        "Lien privé manquant ou invalide. Veuillez communiquer avec l'administration.";
+    }
+
+    formulaire.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const fichiers = Array.from(champPhotos.files);
+
+      if (fichiers.length < 1 || fichiers.length > 5) {
+        message.textContent = "Veuillez choisir entre 1 et 5 photos.";
+        return;
+      }
+
+      const total = fichiers.reduce(
+        (somme, fichier) => somme + fichier.size, 0
+      );
+
+      if (fichiers.some(fichier => fichier.size > 2 * 1024 * 1024)) {
+        message.textContent = "Chaque photo doit peser au maximum 2 Mo.";
+        return;
+      }
+
+      if (total > 10 * 1024 * 1024) {
+        message.textContent = "Le total des photos dépasse 10 Mo.";
+        return;
+      }
+
+      bouton.disabled = true;
+      bouton.textContent = "Envoi en cours...";
+      message.textContent = "";
+
+      const donnees = new FormData();
+      donnees.append("token", token);
+
+      fichiers.forEach(fichier => {
+        donnees.append("photos", fichier);
+      });
+
+      try {
+        const reponse = await fetch("/api/photos-artiste", {
+          method: "POST",
+          body: donnees
+        });
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok) {
+          throw new Error(resultat.erreur || "Erreur lors de l'envoi.");
+        }
+
+        formulaire.hidden = true;
+        message.textContent =
+          "Vos photos ont bien été reçues. Elles seront examinées par l'administration avant leur publication.";
+
+      } catch (erreur) {
+        message.textContent = erreur.message;
+        bouton.disabled = false;
+        bouton.textContent = "Réessayer";
+      }
+    });
+  </script>
+</body>
+</html>
