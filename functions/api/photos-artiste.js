@@ -125,9 +125,9 @@ export async function onRequestPost({ request, env }) {
       0
     );
 
-    if (total > 10 * 1024 * 1024) {
+    if (total > 25 * 1024 * 1024) {
       return Response.json(
-        { erreur: "Le total des photos ne doit pas dépasser 10 Mo." },
+        { erreur: "Le total des photos ne doit pas dépasser 25 Mo." },
         { status: 400 }
       );
     }
@@ -135,9 +135,9 @@ export async function onRequestPost({ request, env }) {
     const televersements = [];
 
     for (const fichier of fichiers) {
-      if (fichier.size > 2 * 1024 * 1024) {
+      if (fichier.size > 5 * 1024 * 1024) {
         return Response.json(
-          { erreur: "Chaque photo doit peser au maximum 2 Mo." },
+          { erreur: "Chaque photo doit peser au maximum 5 Mo." },
           { status: 400 }
         );
       }
