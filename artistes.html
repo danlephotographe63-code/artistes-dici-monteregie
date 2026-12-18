@@ -1,10 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="fr-CA">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Découvrez les artistes amateurs et professionnels de la Montérégie. Une plateforme gratuite pour faire rayonner les talents d'ici.">
+
+  <meta name="description" content="Découvrez les artistes de la Montérégie : photographie, peinture et dessin, arts numériques, événements et spectacles, activités sportives, sculpture et artisanat.">
+
   <title>Répertoire des artistes | Artistes d'ici – Montérégie</title>
 
   <style>
@@ -160,9 +161,11 @@
       margin: 15px 5px 0;
     }
 
+    /* GRILLE DES SIX CATÉGORIES */
+
     .disciplines {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
       margin-top: 30px;
     }
@@ -242,6 +245,12 @@
       text-decoration: none;
     }
 
+    @media (max-width: 800px) {
+      .disciplines {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 600px) {
       h1 {
         font-size: 31px;
@@ -258,6 +267,10 @@
 
       main {
         padding: 40px 16px;
+      }
+
+      .disciplines {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -280,7 +293,9 @@
 
 <section class="hero">
   <div class="surtitle">LE TALENT DE NOTRE RÉGION</div>
+
   <h1>Nos artistes</h1>
+
   <p>
     Découvrez les talents amateurs et professionnels
     qui font rayonner la Montérégie à travers leurs
@@ -292,6 +307,7 @@
 
   <section class="intro">
     <h2>Un répertoire consacré aux talents d'ici</h2>
+
     <p>
       Artistes d'ici – Montérégie rassemble des créateurs
       de différentes disciplines afin de leur offrir
@@ -299,6 +315,8 @@
       au public.
     </p>
   </section>
+
+  <!-- LISTE DES ARTISTES -->
 
   <section class="section-artistes">
 
@@ -319,8 +337,10 @@
            data-nom="Le gars de la photo"
            data-municipalite="Saint-Jean-sur-Richelieu">
 
-        <img src="logo-le-gars-de-la-photo.png"
-             alt="Le gars de la photo - Daniel Dulude">
+        <img
+          src="logo-le-gars-de-la-photo.png"
+          alt="Le gars de la photo - Daniel Dulude"
+        >
 
         <h3>Le gars de la photo</h3>
 
@@ -328,8 +348,11 @@
           Photographie · Saint-Jean-sur-Richelieu
         </p>
 
-        <a href="modele-artiste.html?id=3"
-           class="bouton">
+        <a
+          href="modele-artiste.html?id=3"
+          class="bouton"
+          style="margin-top:15px;"
+        >
           Découvrir son univers
         </a>
 
@@ -349,6 +372,8 @@
 
   </section>
 
+  <!-- LES SIX DISCIPLINES -->
+
   <section>
 
     <h2 style="text-align:center;">
@@ -361,8 +386,7 @@
               data-filtre="photographie">
         <h3>Photographie</h3>
         <p>
-          Portrait, nature, paysage, spectacles, festivals,
-          événements et photographie artistique.
+          Portrait, nature, paysage et photographie artistique.
         </p>
       </button>
 
@@ -378,13 +402,39 @@
               data-filtre="artsnumeriques">
         <h3>Arts numériques</h3>
         <p>
-          La création à l'ère du numérique.
+          Création numérique, art graphique et nouvelles technologies.
+        </p>
+      </button>
+
+      <button type="button" class="discipline"
+              data-filtre="evenementsetspectacles">
+        <h3>Événements et spectacles</h3>
+        <p>
+          Concerts, spectacles, festivals et événements culturels.
+        </p>
+      </button>
+
+      <button type="button" class="discipline"
+              data-filtre="activitessportives">
+        <h3>Activités sportives</h3>
+        <p>
+          Sports, compétitions et passions sportives.
+        </p>
+      </button>
+
+      <button type="button" class="discipline"
+              data-filtre="sculptureetartisanat">
+        <h3>Sculpture et artisanat</h3>
+        <p>
+          Sculpture, céramique, travail du bois et créations artisanales.
         </p>
       </button>
 
     </div>
 
   </section>
+
+  <!-- INVITATION AUX ARTISTES -->
 
   <section class="appel">
 
@@ -405,6 +455,7 @@
 </main>
 
 <footer>
+
   Artistes d'ici – Montérégie<br>
   Les talents d'ici méritent d'être vus.<br><br>
 
@@ -413,11 +464,14 @@
   <a href="confidentialite.html">Politique de confidentialité</a>
 
   <br><br>
+
   Créé et développé par Daniel Dulude<br>
   Fondateur et responsable de la plateforme
+
 </footer>
 
 <script>
+
 document.addEventListener("DOMContentLoaded", async function () {
 
   const liste = document.getElementById("liste-artistes");
@@ -425,7 +479,8 @@ document.addEventListener("DOMContentLoaded", async function () {
   const message = document.getElementById("message-filtre");
   const boutonTous = document.getElementById("voir-tous");
 
-  // Normaliser les textes pour comparer les disciplines et les noms.
+  // NORMALISATION DES DISCIPLINES
+
   function normaliser(valeur) {
     return (valeur || "")
       .toLowerCase()
@@ -434,15 +489,20 @@ document.addEventListener("DOMContentLoaded", async function () {
       .replace(/[^a-z0-9]/g, "");
   }
 
-  // Faire correspondre les disciplines aux trois catégories retenues.
+  // RECONNAÎTRE LES SIX CATÉGORIES
+
   function categorieArtiste(discipline) {
+
     const valeur = normaliser(discipline);
 
     if (valeur.includes("photo")) {
       return "photographie";
     }
 
-    if (valeur.includes("peinture") || valeur.includes("dessin")) {
+    if (
+      valeur.includes("peinture") ||
+      valeur.includes("dessin")
+    ) {
       return "peintureetdessin";
     }
 
@@ -450,12 +510,43 @@ document.addEventListener("DOMContentLoaded", async function () {
       return "artsnumeriques";
     }
 
-    // Les anciennes disciplines ne sont pas affichées dans les filtres.
+    if (
+      valeur.includes("evenement") ||
+      valeur.includes("spectacle") ||
+      valeur.includes("musique")
+    ) {
+      return "evenementsetspectacles";
+    }
+
+    if (valeur.includes("sport")) {
+      return "activitessportives";
+    }
+
+    if (
+      valeur.includes("sculpture") ||
+      valeur.includes("artisanat")
+    ) {
+      return "sculptureetartisanat";
+    }
+
     return "";
   }
 
-  // Afficher tous les artistes des catégories retenues.
+  // LES SIX CATÉGORIES AUTORISÉES
+
+  const disciplinesValides = [
+    "photographie",
+    "peintureetdessin",
+    "artsnumeriques",
+    "evenementsetspectacles",
+    "activitessportives",
+    "sculptureetartisanat"
+  ];
+
+  // AFFICHER TOUS LES ARTISTES
+
   function afficherTous() {
+
     liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
       artiste.style.display =
         artiste.dataset.discipline ? "block" : "none";
@@ -468,8 +559,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  // Appliquer un filtre, choisi par clic ou dans l'adresse URL.
+  // FILTRER LES ARTISTES
+
   function filtrerPar(discipline, defiler = true) {
+
     const filtre = Array.from(filtres).find(function (element) {
       return element.dataset.filtre === discipline;
     });
@@ -488,7 +581,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     filtre.classList.add("active");
 
     liste.querySelectorAll(".carte-artiste").forEach(function (artiste) {
-      const correspond = artiste.dataset.discipline === discipline;
+
+      const correspond =
+        artiste.dataset.discipline === discipline;
+
       artiste.style.display = correspond ? "block" : "none";
 
       if (correspond) {
@@ -496,7 +592,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
     });
 
-    message.style.display = resultat === 0 ? "block" : "none";
+    message.style.display =
+      resultat === 0 ? "block" : "none";
 
     if (defiler) {
       document.querySelector(".section-artistes").scrollIntoView({
@@ -506,23 +603,20 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   }
 
-  // Les trois catégories permises dans le répertoire.
-  const disciplinesValides = [
-    "photographie",
-    "peintureetdessin",
-    "artsnumeriques"
-  ];
+  // CLIQUER SUR UNE CATÉGORIE
 
-  // Les boutons de discipline utilisent la même fonction de filtrage.
   filtres.forEach(function (filtre) {
+
     filtre.addEventListener("click", function () {
       filtrerPar(filtre.dataset.filtre);
     });
+
   });
 
   boutonTous.addEventListener("click", afficherTous);
 
-  // Charger uniquement les artistes publiés par le serveur.
+  // CHARGER LES ARTISTES PUBLIÉS PAR LE SERVEUR
+
   try {
 
     const reponse = await fetch("/api/artistes");
@@ -535,7 +629,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     artistes.forEach(function (artiste) {
 
-      // Éviter de créer une deuxième carte pour un nom déjà présent.
+      // ÉVITER LES DOUBLONS
+
       const nomArtiste = normaliser(artiste.nom);
 
       const existe = Array.from(
@@ -549,9 +644,12 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       if (existe) return;
 
+      // TROUVER LA CATÉGORIE DE L'ARTISTE
+
       const categorie = categorieArtiste(artiste.discipline);
 
-      // Ne pas afficher les disciplines qui ne font plus partie du répertoire.
+      // IGNORER LES DISCIPLINES NON RECONNUES
+
       if (!disciplinesValides.includes(categorie)) return;
 
       const carte = document.createElement("div");
@@ -561,37 +659,53 @@ document.addEventListener("DOMContentLoaded", async function () {
       carte.dataset.nom = artiste.nom || "";
       carte.dataset.municipalite = artiste.municipalite || "";
 
-      // Photo de l'artiste.
+      // PHOTO DE L'ARTISTE
+
       if (artiste.photo) {
+
         const image = document.createElement("img");
+
         image.src = artiste.photo;
         image.alt = artiste.nom || "Photo de l'artiste";
+        image.loading = "lazy";
+
         carte.appendChild(image);
       }
 
-      // Nom.
+      // NOM
+
       const titre = document.createElement("h3");
+
       titre.textContent = artiste.nom || "";
+
       carte.appendChild(titre);
 
-      // Discipline et municipalité.
+      // DISCIPLINE ET MUNICIPALITÉ
+
       const details = document.createElement("p");
+
       details.textContent =
         (artiste.discipline || "") + " · " +
         (artiste.municipalite || "");
 
       carte.appendChild(details);
 
-      // Présentation.
+      // PRÉSENTATION
+
       const presentation = document.createElement("p");
-      presentation.textContent = artiste.presentation || "";
+
+      presentation.textContent =
+        artiste.presentation || "";
+
       carte.appendChild(presentation);
 
-      // Site Web public, seulement si autorisé.
+      // SITE WEB PUBLIC
+
       if (
         artiste.contact_public === "Site Web" &&
         artiste.site_web
       ) {
+
         try {
 
           let adresse = artiste.site_web.trim();
@@ -602,7 +716,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
           const url = new URL(adresse);
 
-          if (url.protocol === "https:" || url.protocol === "http:") {
+          if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+          ) {
 
             const lien = document.createElement("a");
 
@@ -616,11 +733,14 @@ document.addEventListener("DOMContentLoaded", async function () {
           }
 
         } catch (error) {
+
           console.warn("Adresse Web invalide.");
+
         }
       }
 
-      // Bouton vers le profil individuel.
+      // PROFIL INDIVIDUEL
+
       const profil = document.createElement("a");
 
       profil.href =
@@ -637,29 +757,36 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
   } catch (error) {
+
     console.error(
       "Chargement des artistes impossible :",
       error
     );
+
   }
 
-  // Si une discipline est indiquée dans l'adresse, l'afficher automatiquement.
-  // Exemple : artistes.html?discipline=photographie
+  // FILTRE AUTOMATIQUE SELON L'ADRESSE
+
   const disciplineDemandee =
     new URLSearchParams(window.location.search).get("discipline");
 
   if (disciplinesValides.includes(disciplineDemandee)) {
+
     filtrerPar(disciplineDemandee, false);
 
     document.querySelector(".section-artistes").scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
+
   } else {
+
     afficherTous();
+
   }
 
 });
+
 </script>
 
 </body>
