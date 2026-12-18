@@ -1,3 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Artistes d'ici – Montérégie. Une plateforme gratuite pour découvrir les talents artistiques de notre région.">
+
+  <title>Artistes d'ici – Montérégie</title>
+
+  <!-- Aperçu Facebook et réseaux sociaux -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:title" content="Artistes d'ici – Montérégie">
+  <meta property="og:description" content="La vitrine des talents de notre région. Une plateforme 100 % gratuite pour les artistes amateurs et professionnels.">
+  <meta property="og:url" content="https://artistes-dici-monteregie.pages.dev/">
+  <meta property="og:image" content="https://artistes-dici-monteregie.pages.dev/La%20vitrine%20des%20talents%20de%20Mont%C3%A9r%C3%A9gie.png">
+  <meta property="og:image:alt" content="La vitrine des talents de Montérégie">
+  <meta property="og:image:type" content="image/png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Artistes d'ici – Montérégie">
+  <meta name="twitter:description" content="La vitrine des talents de notre région.">
+  <meta name="twitter:image" content="https://artistes-dici-monteregie.pages.dev/La%20vitrine%20des%20talents%20de%20Mont%C3%A9r%C3%A9gie.png">
+
+  <style>
+    :root {
+      --noir: #101010;
+      --noir-clair: #191919;
+      --or: #c9a44c;
+      --or-pale: #e5cc83;
+      --blanc: #f5f2e9;
+      --gris: #b8b5ad;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--noir);
+      color: var(--blanc);
+      line-height: 1.7;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      background: #080808;
+      border-bottom: 1px solid #45391e;
+      padding: 20px 7%;
+    }
+
+    .navigation {
+      max-width: 1250px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      color: var(--or);
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+    }
+
+    nav a {
+      color: var(--blanc);
+      font-size: 14px;
+      transition: color .2s;
+    }
+
+    nav a:hover {
+      color: var(--or);
+    }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      min-height: clamp(650px, 60vw, 850px);
+      padding: 100px 7%;
+      display: flex;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+      background: #101010;
+    }
+
+    .hero-photo {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 60%;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg,
+          rgba(0, 0, 0, .58) 0%,
+          rgba(0, 0, 0, .34) 50%,
+          rgba(0, 0, 0, .58) 100%),
+        linear-gradient(0deg,
+          rgba(0, 0, 0, .42) 0%,
+          rgba(0, 0, 0, .12) 55%,
+          rgba(0, 0, 0, .28) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .hero h1,
+    .hero h2,
+    .hero p {
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .75);
+    }
+
+    .sur-titre {
+      color: var(--or-pale);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 1.12;
+      color: var(--or);
+      letter-spacing: 2px;
+      margin-bottom: 22px;
+    }
+
+    .hero h2 {
+      font-size: clamp(19px, 3vw, 27px);
+      font-weight: normal;
+      color: var(--blanc);
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      max-width: 690px;
+      margin: auto auto 35px;
+      color: var(--gris);
+      font-size: 17px;
+    }
+
+    .bouton {
+      display: inline-block;
+      padding: 14px 27px;
+      background: var(--or);
+      color: #111;
+      font-weight: bold;
+      border-radius: 4px;
+      transition: .2s;
+    }
+
+    .bouton:hover {
+      background: var(--or-pale);
+      transform: translateY(-2px);
+    }
+
+    .section {
+      padding: 85px 7%;
+      text-align: center;
+    }
+
+    .section-interieure {
+      max-width: 1150px;
+      margin: auto;
+    }
+
+    .section h2 {
+      color: var(--or);
+      font-size: 34px;
+      margin-bottom: 15px;
+    }
+
+    .intro {
+      max-width: 760px;
+      margin: 0 auto 45px;
+      color: var(--gris);
+    }
+
+    .ligne-or {
+      width: 75px;
+      height: 3px;
+      background: var(--or);
+      margin: 20px auto 30px;
+    }
+
+    .fonce {
+      background: var(--noir-clair);
+    }
+
+    /* GRILLE DES SIX DISCIPLINES */
+
+    .grille {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      text-align: left;
+    }
+
+    /* TABLETTE : deux cartes par rangée */
+    @media (max-width: 900px) {
+      .grille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* TÉLÉPHONE : une carte par rangée */
+    @media (max-width: 560px) {
+      .grille {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .carte {
+      display: block;
+      background: #202020;
+      border: 1px solid #44391f;
+      border-radius: 8px;
+      padding: 0;
+      overflow: hidden;
+      transition: border-color .2s, transform .2s;
+      cursor: pointer;
+    }
+
+    .carte:hover {
+      border-color: var(--or);
+      transform: translateY(-4px);
+    }
+
+    .carte-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: center;
+      border-bottom: 1px solid #44391f;
+      background: #111;
+      transition: transform .35s ease;
+    }
+
+    .carte:hover .carte-image {
+      transform: scale(1.025);
+    }
+
+    .carte-contenu {
+      padding: 22px 26px 26px;
+    }
+
+    .carte:focus-visible {
+      outline: 2px solid var(--or-pale);
+      outline-offset: 4px;
+    }
+
+    .carte h3 {
+      color: var(--or-pale);
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .carte p {
+      color: var(--gris);
+      font-size: 15px;
+    }
+
+    .symbole {
+      color: var(--or);
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .engagement {
+      max-width: 850px;
+      margin: auto;
+      border: 1px solid var(--or);
+      padding: 40px;
+      border-radius: 8px;
+    }
+
+    .engagement h2 {
+      margin-bottom: 20px;
+    }
+
+    .engagement strong {
+      color: var(--or-pale);
+    }
+
+    .appel {
+      background: linear-gradient(135deg, #282113, #111);
+    }
+
+    footer {
+      background: #080808;
+      border-top: 1px solid #45391e;
+      text-align: center;
+      padding: 35px 7%;
+      color: var(--gris);
+      font-size: 13px;
+    }
+
+    footer strong {
+      color: var(--or);
+    }
+
+    @media (max-width: 650px) {
+      header {
+        padding: 18px 5%;
+      }
+
+      .navigation {
+        justify-content: center;
+      }
+
+      nav {
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .hero {
+        min-height: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-photo {
+        position: relative;
+        inset: auto;
+        z-index: 0;
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+      }
+
+      .hero::after {
+        display: none;
+      }
+
+      .hero-content {
+        width: 100%;
+        padding: 55px 6%;
+        background: linear-gradient(135deg, #282113, #111);
+      }
+
+      .section {
+        padding: 65px 6%;
+      }
+
+      .engagement {
+        padding: 25px;
+      }
+
+      .carte-contenu {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="navigation">
+    <a class="logo" href="#accueil">ARTISTES D'ICI</a>
+
+    <nav>
+      <a href="#accueil">Accueil</a>
+      <a href="#mission">Notre mission</a>
+      <a href="#disciplines">Disciplines</a>
+      <a href="artistes.html">Nos artistes</a>
+      <a href="#inscription">Participer</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- BANNIÈRE PRINCIPALE -->
+  <section class="hero" id="accueil">
+
+    <img
+      class="hero-photo"
+      src="banniere-artistes-ici.webp"
+      alt="Deux chevaux dans un pré, devant une forêt aux couleurs de l'automne."
+      fetchpriority="high"
+    >
+
+    <div class="hero-content">
+
+      <div class="sur-titre">
+        Une plateforme pour les talents d'ici
+      </div>
+
+      <h1>ARTISTES D'ICI</h1>
+
+      <h2>Montérégie</h2>
+
+      <div class="ligne-or"></div>
+
+      <p>
+        Les talents d'ici méritent d'être vus.
+        Découvrez les artistes, leurs créations et leur passion.
+        Une communauté qui rassemble les gens d'ici.
+      </p>
+
+      <a class="bouton" href="#disciplines">
+        Découvrir les disciplines
+      </a>
+
+    </div>
+  </section>
+
+  <!-- NOTRE MISSION -->
+  <section class="section" id="mission">
+    <div class="section-interieure">
+
+      <h2>Notre mission</h2>
+      <div class="ligne-or"></div>
+
+      <p class="intro">
+        Mettre en lumière les talents artistiques de la Montérégie,
+        offrir une vitrine aux créateurs et permettre au public de
+        découvrir les artistes de sa région.
+      </p>
+
+      <div class="engagement">
+
+        <h2>Un espace ouvert à tous</h2>
+
+        <p>
+          Que vous soyez un artiste amateur ou professionnel,
+          votre talent a sa place ici.
+        </p>
+
+        <p style="margin-top: 20px;">
+          <strong>100 % gratuit pour les artistes.</strong>
+          Aucun frais d'inscription et aucun abonnement obligatoire.
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- LES SIX DISCIPLINES -->
   <section class="section fonce" id="disciplines">
     <div class="section-interieure">
 
@@ -64,7 +544,7 @@
           <img
             class="carte-image"
             src="photo-arts-numeriques.webp"
-            alt="Portrait créatif avec des effets numériques bleus et orangés"
+            alt="Portrait créatif d'un photographe avec des effets numériques bleus et orangés"
             loading="lazy"
             decoding="async"
           >
@@ -147,3 +627,88 @@
       </div>
     </div>
   </section>
+
+  <!-- INSCRIPTION DES ARTISTES -->
+  <section class="section appel" id="inscription">
+    <div class="section-interieure">
+
+      <h2>Vous êtes artiste? Faites-vous connaître!</h2>
+      <div class="ligne-or"></div>
+
+      <p class="intro">
+        Vous souhaitez faire découvrir vos créations, promouvoir vos services
+        ou faire connaître vos activités? Votre profil vous offre une vitrine
+        pour présenter votre travail et le faire découvrir au public.
+      </p>
+
+      <div class="engagement">
+
+        <h2>Votre talent mérite sa place.</h2>
+
+        <p>
+          Présentez-vous, décrivez vos œuvres, vos services et vos spécialités.
+          Vous pouvez aussi indiquer les endroits où vous exposez, les événements
+          auxquels vous participez, ajouter votre site Web ou vos réseaux sociaux
+          et préciser comment les visiteurs peuvent communiquer avec vous.
+        </p>
+
+        <p style="margin-top: 20px;">
+          <strong>
+            Ajoutez jusqu'à 10 photos pour mettre vos réalisations en valeur.
+          </strong>
+        </p>
+
+        <p style="margin-top: 20px;">
+          Les inscriptions et la présentation des profils sont entièrement
+          gratuites. Chaque demande sera vérifiée avant publication.
+        </p>
+
+        <p style="margin-top: 20px;">
+          <strong>100 % gratuit pour les artistes. Aucun abonnement obligatoire.</strong>
+        </p>
+
+        <a class="bouton" href="inscription.html">
+          Inscrire mon profil d'artiste
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- PIED DE PAGE -->
+<footer>
+
+  <p><strong>ARTISTES D'ICI – MONTÉRÉGIE</strong></p>
+
+  <p>Les talents d'ici méritent d'être vus.</p>
+
+  <p style="margin-top: 12px; font-size: 14px;">
+    Créé et développé par <strong>Daniel Dulude</strong><br>
+    Fondateur et responsable de la plateforme
+  </p>
+
+  <p style="margin-top: 20px;">
+    <a class="bouton" href="confidentialite.html">
+      Politique de confidentialité
+    </a>
+  </p>
+
+  <p style="margin-top: 15px;">
+    <a class="bouton"
+       href="https://www.facebook.com/profile.php?id=61594661616889"
+       target="_blank"
+       rel="noopener noreferrer">
+      Me rejoindre sur Facebook
+    </a>
+  </p>
+
+  <p style="margin-top: 12px;">
+    © 2026 Artistes d'ici – Tous droits réservés.
+  </p>
+
+</footer>
+
+</body>
+</html>
