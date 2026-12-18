@@ -1,4 +1,3 @@
-
 export async function onRequestPost({ request, env }) {
   const objetsR2 = [];
   let candidatureId = null;
@@ -13,6 +12,7 @@ export async function onRequestPost({ request, env }) {
 
     const formulaire = await request.formData();
 
+    // CHAMPS OBLIGATOIRES
     const champs = [
       "nom",
       "courriel",
@@ -32,12 +32,14 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
+    // RÉCUPÉRATION DES RENSEIGNEMENTS
     const nom = formulaire.get("nom").trim();
     const courriel = formulaire.get("courriel").trim();
     const discipline = formulaire.get("discipline").trim();
     const municipalite = formulaire.get("municipalite").trim();
     const presentation = formulaire.get("presentation").trim();
 
+    // VALIDATION DU COURRIEL
     const formatCourriel = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!formatCourriel.test(courriel)) {
@@ -47,10 +49,14 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // LES SIX DISCIPLINES AUTORISÉES
     const disciplinesAutorisees = [
       "photographie",
       "peinture",
-      "numerique"
+      "numerique",
+      "evenements",
+      "sport",
+      "sculpture"
     ];
 
     if (!disciplinesAutorisees.includes(discipline)) {
@@ -60,13 +66,17 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // AUTORISATION OBLIGATOIRE
     if (formulaire.get("autorisation") !== "oui") {
       return Response.json(
-        { erreur: "Vous devez accepter les conditions avant de soumettre votre candidature." },
+        {
+          erreur: "Vous devez accepter les conditions avant de soumettre votre candidature."
+        },
         { status: 400 }
       );
     }
 
+    // CONTACT PUBLIC
     const contactsAutorises = [
       "",
       "Courriel",
@@ -77,6 +87,7 @@ export async function onRequestPost({ request, env }) {
     ];
 
     const contactPublic = formulaire.get("contact_public");
+
     const contact = typeof contactPublic === "string"
       ? contactPublic.trim()
       : "";
@@ -88,6 +99,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    // SITE WEB ET DESCRIPTION
     const siteWeb = formulaire.get("site_web");
     const description = formulaire.get("description_oeuvres");
 
@@ -99,35 +111,41 @@ export async function onRequestPost({ request, env }) {
       ? description.trim() || null
       : null;
 
+    // PHOTOS : MAXIMUM 10
     const fichiers = formulaire.getAll("photos").filter(
       fichier => fichier instanceof File && fichier.size > 0
     );
 
-    if (fichiers.length > 5) {
+    if (fichiers.length > 10) {
       return Response.json(
-        { erreur: "Vous pouvez envoyer un maximum de 5 photos." },
+        { erreur: "Vous pouvez envoyer un maximum de 10 photos." },
         { status: 400 }
       );
     }
 
+    // MAXIMUM 50 MO POUR L'ENSEMBLE DES PHOTOS
     const totalPhotos = fichiers.reduce(
       (somme, fichier) => somme + fichier.size,
       0
     );
 
-    if (totalPhotos > 25 * 1024 * 1024) {
+    if (totalPhotos > 50 * 1024 * 1024) {
       return Response.json(
-        { erreur: "Le total des photos ne doit pas dépasser 25 Mo." },
+        { erreur: "Le total des photos ne doit pas dépasser 50 Mo." },
         { status: 400 }
       );
     }
 
+    // FORMATS ACCEPTÉS ET VÉRIFICATION DES SIGNATURES
     const typesAcceptes = {
       "image/jpeg": {
         extension: "jpg",
         signature: bytes =>
-          bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF
+          bytes[0] === 0xFF &&
+          bytes[1] === 0xD8 &&
+          bytes[2] === 0xFF
       },
+
       "image/png": {
         extension: "png",
         signature: bytes =>
@@ -136,6 +154,7 @@ export async function onRequestPost({ request, env }) {
           bytes[2] === 0x4E &&
           bytes[3] === 0x47
       },
+
       "image/webp": {
         extension: "webp",
         signature: bytes =>
@@ -153,9 +172,13 @@ export async function onRequestPost({ request, env }) {
     const photosPreparees = [];
 
     for (const fichier of fichiers) {
+
+      // MAXIMUM 5 MO PAR PHOTO
       if (fichier.size > 5 * 1024 * 1024) {
         return Response.json(
-          { erreur: `La photo "${fichier.name}" dépasse la limite de 5 Mo.` },
+          {
+            erreur: `La photo "${fichier.name}" dépasse la limite de 5 Mo.`
+          },
           { status: 400 }
         );
       }
@@ -164,7 +187,9 @@ export async function onRequestPost({ request, env }) {
 
       if (!type) {
         return Response.json(
-          { erreur: `Le format de "${fichier.name}" n'est pas accepté. Utilisez JPG, PNG ou WebP.` },
+          {
+            erreur: `Le format de "${fichier.name}" n'est pas accepté. Utilisez JPG, PNG ou WebP.`
+          },
           { status: 400 }
         );
       }
@@ -174,7 +199,9 @@ export async function onRequestPost({ request, env }) {
 
       if (!type.signature(debut)) {
         return Response.json(
-          { erreur: `Le fichier "${fichier.name}" ne semble pas être une image valide.` },
+          {
+            erreur: `Le fichier "${fichier.name}" ne semble pas être une image valide.`
+          },
           { status: 400 }
         );
       }
@@ -187,6 +214,7 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+    // ENREGISTRER LA CANDIDATURE
     const insertion = await env.DB.prepare(`
       INSERT INTO candidatures (
         nom,
@@ -213,11 +241,16 @@ export async function onRequestPost({ request, env }) {
     candidatureId = insertion.meta?.last_row_id;
 
     if (!candidatureId) {
-      throw new Error("Impossible de récupérer le numéro de candidature.");
+      throw new Error(
+        "Impossible de récupérer le numéro de candidature."
+      );
     }
 
+    // ENREGISTRER LES PHOTOS DANS R2 ET D1
     for (const photo of photosPreparees) {
-      const cleR2 = `candidatures/${candidatureId}/${crypto.randomUUID()}.${photo.extension}`;
+
+      const cleR2 =
+        `candidatures/${candidatureId}/${crypto.randomUUID()}.${photo.extension}`;
 
       await env.PHOTOS_BUCKET.put(cleR2, photo.contenu, {
         httpMetadata: {
@@ -246,6 +279,7 @@ export async function onRequestPost({ request, env }) {
       ).run();
     }
 
+    // CONFIRMATION
     return Response.json(
       {
         message: "Candidature reçue avec succès.",
@@ -255,12 +289,15 @@ export async function onRequestPost({ request, env }) {
     );
 
   } catch (error) {
+
+    // NETTOYAGE DES PHOTOS R2 EN CAS D'ERREUR
     for (const cle of objetsR2) {
       try {
         await env.PHOTOS_BUCKET.delete(cle);
       } catch {}
     }
 
+    // NETTOYAGE DE LA CANDIDATURE SI NÉCESSAIRE
     if (candidatureId) {
       try {
         await env.DB.prepare(
@@ -270,11 +307,14 @@ export async function onRequestPost({ request, env }) {
         await env.DB.prepare(
           "DELETE FROM candidatures WHERE id = ?"
         ).bind(candidatureId).run();
+
       } catch {}
     }
 
     return Response.json(
-      { erreur: "Impossible de recevoir la candidature et ses photos. Veuillez réessayer." },
+      {
+        erreur: "Impossible de recevoir la candidature et ses photos. Veuillez réessayer."
+      },
       { status: 500 }
     );
   }
