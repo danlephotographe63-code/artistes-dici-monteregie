@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -92,8 +93,16 @@
     </p>
 
     <p class="note">
-      Maximum 5 photos, 5 Mo par photo (25 Mo au total).
+      Maximum 10 photos par envoi, 5 Mo par photo
+      et 50 Mo au total par envoi.
+      Un maximum de 50 photos peut être associé à votre profil.
       Formats acceptés : JPG, PNG et WebP.
+    </p>
+
+    <p class="note">
+      Vous pouvez transmettre vos photos en plusieurs lots.
+      Pour chaque nouvel envoi, vous devrez demander un nouveau
+      lien privé à l'administration.
     </p>
 
     <form id="formulairePhotos">
@@ -135,8 +144,9 @@
 
       const fichiers = Array.from(champPhotos.files);
 
-      if (fichiers.length < 1 || fichiers.length > 5) {
-        message.textContent = "Veuillez choisir entre 1 et 5 photos.";
+      if (fichiers.length < 1 || fichiers.length > 10) {
+        message.textContent =
+          "Veuillez choisir entre 1 et 10 photos par envoi.";
         return;
       }
 
@@ -145,12 +155,14 @@
       );
 
       if (fichiers.some(fichier => fichier.size > 5 * 1024 * 1024)) {
-        message.textContent = "Chaque photo doit peser au maximum 5 Mo.";
+        message.textContent =
+          "Chaque photo doit peser au maximum 5 Mo.";
         return;
       }
 
-      if (total > 25 * 1024 * 1024) {
-        message.textContent = "Le total des photos dépasse 25 Mo.";
+      if (total > 50 * 1024 * 1024) {
+        message.textContent =
+          "Le total des photos dépasse 50 Mo.";
         return;
       }
 
@@ -178,8 +190,9 @@
         }
 
         formulaire.hidden = true;
+
         message.textContent =
-          "Vos photos ont bien été reçues. Elles seront examinées par l'administration avant leur publication.";
+          "Vos photos ont bien été reçues. Elles seront examinées par l'administration avant leur publication. Pour transmettre un autre lot, vous devrez demander un nouveau lien privé.";
 
       } catch (erreur) {
         message.textContent = erreur.message;
