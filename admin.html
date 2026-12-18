@@ -636,10 +636,14 @@ function afficherEdition(artiste, bloc) {
     if (cle === "discipline") {
       champ = document.createElement("select");
 
-      [
-        ["photographie", "Photographie"],
-        ["peinture", "Peinture et dessin"],
-        ["numerique", "Arts numériques"]
+     [
+  ["photographie", "Photographie"],
+  ["peinture", "Peinture et dessin"],
+  ["numerique", "Arts numériques"],
+  ["evenements", "Événements et spectacles"],
+  ["sport", "Activités sportives"],
+  ["sculpture", "Sculpture et artisanat"]
+]
       ].forEach(([v, t]) => {
         const option = document.createElement("option");
         option.value = v;
