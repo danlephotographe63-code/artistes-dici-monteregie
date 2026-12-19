@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion artiste | Artistes d'ici</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #111;
+      color: #eee;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .conteneur {
+      width: 100%;
+      max-width: 480px;
+      background: #1c1c1c;
+      border: 1px solid #a98943;
+      border-radius: 12px;
+      padding: 35px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #d5b45c;
+      margin-top: 0;
+    }
+
+    p { line-height: 1.6; color: #ccc; }
+
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    input {
+      background: #292929;
+      border: 1px solid #555;
+      color: white;
+    }
+
+    button {
+      background: #c4a34d;
+      color: #111;
+      border: 0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .profil {
+      background: #292929;
+      color: #eee;
+      border: 1px solid #a98943;
+      text-align: left;
+    }
+
+    #message {
+      margin-top: 20px;
+      overflow-wrap: anywhere;
+    }
+
+    .cache { display: none; }
+  </style>
+</head>
+<body>
+  <main class="conteneur">
+    <h1>Artistes d'ici</h1>
+    <p>Accédez à votre espace personnel artiste.</p>
+
+    <section id="sectionCourriel">
+      <p>Entrez l'adresse courriel associée à votre profil.</p>
+      <form id="formCourriel">
+        <input
+          id="courriel"
+          type="email"
+          placeholder="Votre adresse courriel"
+          autocomplete="email"
+          required
+        >
+        <button id="boutonCourriel" type="submit">
+          Recevoir mon lien de connexion
+        </button>
+      </form>
+    </section>
+
+    <section id="sectionProfils" class="cache">
+      <p>Choisissez le profil auquel vous souhaitez accéder.</p>
+      <div id="listeProfils"></div>
+    </section>
+
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const message = document.getElementById("message");
+    const sectionCourriel = document.getElementById("sectionCourriel");
+    const sectionProfils = document.getElementById("sectionProfils");
+    const listeProfils = document.getElementById("listeProfils");
+
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+
+    function afficherMessage(texte) {
+      message.textContent = texte;
+    }
+
+    async function envoyer(url, donnees) {
+      const reponse = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(donnees)
+      });
+
+      const resultat = await reponse.json();
+
+      if (!reponse.ok) {
+        throw new Error(resultat.erreur || "Une erreur est survenue.");
+      }
+
+      return resultat;
+    }
+
+    document.getElementById("formCourriel")
+      .addEventListener("submit", async evenement => {
+        evenement.preventDefault();
+
+        const bouton = document.getElementById("boutonCourriel");
+        bouton.disabled = true;
+        afficherMessage("Envoi de votre demande...");
+
+        try {
+          const resultat = await envoyer("/api/connexion", {
+            courriel: document.getElementById("courriel").value
+          });
+
+          afficherMessage(resultat.message);
+        } catch (erreur) {
+          afficherMessage(erreur.message);
+        } finally {
+          bouton.disabled = false;
+        }
+      });
+
+    async function chargerProfils() {
+      sectionCourriel.classList.add("cache");
+      afficherMessage("Vérification de votre lien...");
+
+      try {
+        const resultat = await envoyer("/api/profils-connexion", {
+          token
+        });
+
+        const profils = resultat.profils || [];
+
+        if (!profils.length) {
+          throw new Error("Aucun profil admissible n'a été trouvé.");
+        }
+
+        sectionProfils.classList.remove("cache");
+        afficherMessage("");
+
+        profils.forEach(profil => {
+          const bouton = document.createElement("button");
+          bouton.type = "button";
+          bouton.className = "profil";
+
+          const nom = document.createElement("strong");
+          nom.textContent = profil.nom;
+
+          const details = document.createElement("div");
+          details.textContent =
+            profil.discipline + " — " + profil.municipalite;
+
+          bouton.append(nom, details);
+
+          bouton.addEventListener("click", async () => {
+            bouton.disabled = true;
+            afficherMessage("Ouverture de votre espace artiste...");
+
+            try {
+              await envoyer("/api/verifier-connexion", {
+                token,
+                artisteId: profil.id
+              });
+
+              window.location.href = "/espace-artiste.html";
+            } catch (erreur) {
+              afficherMessage(erreur.message);
+              bouton.disabled = false;
+            }
+          });
+
+          listeProfils.appendChild(bouton);
+        });
+
+      } catch (erreur) {
+        afficherMessage(erreur.message);
+      }
+    }
+
+    if (token) {
+      chargerProfils();
+    }
+  </script>
+</body>
+</html>
