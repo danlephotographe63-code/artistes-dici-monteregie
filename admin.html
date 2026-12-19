@@ -708,7 +708,9 @@ async function creerLienPhoto(id) {
   }
 
   if (!confirm(
-    "Créer un lien privé permettant à cet artiste d'ajouter des photos ? " +
+    "Créer un lien privé permettant à cet artiste d'ajouter des photos ?\n\n" +
+    "Limite : 10 photos maximum par envoi, 5 Mo par photo et 50 Mo au total par envoi.\n\n" +
+    "Un maximum de 50 photos peut être associé au profil. Pour chaque nouvel envoi, vous devrez créer un nouveau lien privé.\n\n" +
     "Le lien sera valide pendant 7 jours et utilisable une seule fois."
   )) {
     return;
