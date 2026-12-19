@@ -34,6 +34,12 @@ export async function onRequestGet({ env }) {
            ELSE NULL
          END AS instagram,
 
+         CASE
+           WHEN COALESCE(liens_publics_autorises, 0) = 1
+           THEN tiktok
+           ELSE NULL
+         END AS tiktok,
+
          photo,
          description_oeuvres,
          contact_public
