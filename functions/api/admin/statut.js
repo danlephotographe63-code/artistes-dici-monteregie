@@ -96,8 +96,18 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const candidature = await env.DB.prepare(`
-      SELECT id, nom, discipline, municipalite, presentation,
-             site_web, description_oeuvres, contact_public
+      SELECT
+        id,
+        nom,
+        discipline,
+        municipalite,
+        presentation,
+        site_web,
+        facebook,
+        instagram,
+        liens_publics_autorises,
+        description_oeuvres,
+        contact_public
       FROM candidatures
       WHERE id = ?
     `).bind(id).first();
@@ -139,7 +149,8 @@ export async function onRequestPost({ request, env }) {
 
     if (statut === "Acceptée" && !profil) {
       // Création seulement si aucun profil n'existe.
-      // Aucun renseignement d'un profil existant n'est remplacé.
+      // Les nouveaux liens et le consentement sont transférés.
+      // Le profil reste masqué jusqu'à sa publication manuelle.
       const creation = await env.DB.prepare(`
         INSERT INTO artistes (
           nom,
@@ -147,6 +158,9 @@ export async function onRequestPost({ request, env }) {
           municipalite,
           presentation,
           site_web,
+          facebook,
+          instagram,
+          liens_publics_autorises,
           description_oeuvres,
           contact_public,
           statut,
@@ -158,6 +172,9 @@ export async function onRequestPost({ request, env }) {
           municipalite,
           presentation,
           site_web,
+          facebook,
+          instagram,
+          liens_publics_autorises,
           description_oeuvres,
           contact_public,
           'Masqué',
@@ -194,7 +211,7 @@ export async function onRequestPost({ request, env }) {
     return Response.json({
       succes: true,
       message: statut === "Acceptée"
-        ? "Candidature acceptée. Le profil reste masqué jusqu'à sa publication manuelle."
+        ? "Candidature acceptée. Les liens et le consentement ont été transférés. Le profil reste masqué jusqu'à sa publication manuelle."
         : "Statut de la candidature modifié. Aucun profil existant n'a été supprimé ou publié."
     });
 
