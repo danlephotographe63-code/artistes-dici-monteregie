@@ -88,6 +88,10 @@
       color: #ff9999;
     }
 
+    .succes {
+      color: #9ddd9d;
+    }
+
     .cache {
       display: none;
     }
@@ -97,11 +101,128 @@
       overflow-wrap: anywhere;
     }
 
+    .bouton {
+      display: inline-block;
+      border: 1px solid #d5b45c;
+      background: #d5b45c;
+      color: #111;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 8px 5px 8px 0;
+    }
+
+    .bouton:hover {
+      background: #f0d47c;
+    }
+
+    .bouton:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .bouton-supprimer {
+      background: #5a2424;
+      color: #fff;
+      border-color: #a64b4b;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .bouton-supprimer:hover {
+      background: #813333;
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      margin: 15px 0;
+      color: #ccc;
+      padding: 10px;
+      background: #111;
+      border: 1px solid #66552e;
+      border-radius: 6px;
+    }
+
+    .photo-ligne {
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .photo-info {
+      flex: 1;
+      min-width: 180px;
+      overflow-wrap: anywhere;
+    }
+
+    .photo-nom {
+      color: #eee;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    .photo-date {
+      color: #999;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .statut {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 5px;
+      background: #444;
+      color: #eee;
+    }
+
+    .statut-attente {
+      background: #5b4a1e;
+      color: #ffe08a;
+    }
+
+    .statut-approuvee {
+      background: #214d2b;
+      color: #a8e6b0;
+    }
+
+    .statut-refusee {
+      background: #5a2424;
+      color: #ffaaaa;
+    }
+
+    .compteur {
+      color: #d5b45c;
+      font-weight: bold;
+      margin: 12px 0;
+    }
+
     footer {
       text-align: center;
       color: #888;
       font-size: 13px;
       padding: 20px;
+    }
+
+    @media (max-width: 550px) {
+      .carte {
+        padding: 18px;
+      }
+
+      .photo-ligne {
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
@@ -180,12 +301,62 @@
       </section>
 
       <section class="carte">
-        <h2>Mon espace personnel</h2>
+        <h2>Ajouter mes photos</h2>
+
         <p>
-          Vous êtes dans votre espace personnel artiste.
-          Les fonctions de modification de profil et de gestion
-          des photos seront ajoutées prochainement.
+          Vous pouvez envoyer de nouvelles photos pour présenter
+          vos créations et vos réalisations.
         </p>
+
+        <p>
+          Maximum de 10 photos par envoi, 5 Mo par photo.
+          Formats acceptés : JPG, PNG et WebP.
+          Limite totale : 50 photos.
+        </p>
+
+        <div id="compteurPhotos" class="compteur">
+          Chargement du nombre de photos...
+        </div>
+
+        <input
+          type="file"
+          id="fichiersPhotos"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+        >
+
+        <button
+          type="button"
+          class="bouton"
+          id="boutonEnvoyer"
+          onclick="envoyerPhotos()"
+        >
+          Envoyer mes photos
+        </button>
+
+        <div id="messagePhotos" class="message"></div>
+      </section>
+
+      <section class="carte">
+        <h2>Mes photos envoyées</h2>
+
+        <p>
+          Consultez ici les photos que vous avez envoyées
+          ainsi que leur statut de validation.
+        </p>
+
+        <div id="listePhotos">
+          Chargement de vos photos...
+        </div>
+
+        <button
+          type="button"
+          class="bouton"
+          onclick="chargerPhotos()"
+          id="boutonActualiser"
+        >
+          Actualiser mes photos
+        </button>
       </section>
 
     </div>
@@ -203,9 +374,18 @@
     const contenu = document.getElementById("contenu");
     const erreur = document.getElementById("erreur");
 
+    let nombrePhotos = 0;
+    const limitePhotos = 50;
+
     function afficherValeur(id, valeur) {
       document.getElementById(id).textContent =
         valeur || "Non renseigné";
+    }
+
+    function afficherMessagePhotos(message, type = "") {
+      const zone = document.getElementById("messagePhotos");
+      zone.textContent = message;
+      zone.className = "message " + type;
     }
 
     async function chargerProfil() {
@@ -243,12 +423,226 @@
         chargement.classList.add("cache");
         contenu.classList.remove("cache");
 
+        await chargerPhotos();
+
       } catch (erreurConnexion) {
         chargement.classList.add("cache");
         erreur.textContent =
           erreurConnexion.message +
           " Veuillez retourner à la page de connexion.";
         erreur.classList.remove("cache");
+      }
+    }
+
+    async function chargerPhotos() {
+      const liste = document.getElementById("listePhotos");
+      const compteur = document.getElementById("compteurPhotos");
+
+      liste.textContent = "Chargement de vos photos...";
+      compteur.textContent = "Chargement...";
+
+      try {
+        const reponse = await fetch("/api/mes-photos", {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok) {
+          throw new Error(
+            resultat.erreur || "Impossible de charger vos photos."
+          );
+        }
+
+        const photos = Array.isArray(resultat.photos)
+          ? resultat.photos
+          : [];
+
+        nombrePhotos = Number(resultat.nombreActuel) || 0;
+
+        compteur.textContent =
+          nombrePhotos + " photo(s) sur " + limitePhotos;
+
+        liste.replaceChildren();
+
+        if (photos.length === 0) {
+          liste.textContent = "Vous n'avez pas encore envoyé de photos.";
+          return;
+        }
+
+        photos.forEach(photo => {
+          const ligne = document.createElement("div");
+          ligne.className = "photo-ligne";
+
+          const info = document.createElement("div");
+          info.className = "photo-info";
+
+          const nom = document.createElement("div");
+          nom.className = "photo-nom";
+          nom.textContent = photo.nom_fichier || "Photo sans nom";
+
+          const statut = document.createElement("span");
+          statut.className = "statut";
+
+          const statutTexte = photo.statut || "Inconnu";
+          statut.textContent = statutTexte;
+
+          if (statutTexte.toLowerCase() === "en attente") {
+            statut.classList.add("statut-attente");
+          } else if (statutTexte.toLowerCase() === "approuvée") {
+            statut.classList.add("statut-approuvee");
+          } else if (statutTexte.toLowerCase() === "refusée") {
+            statut.classList.add("statut-refusee");
+          }
+
+          const date = document.createElement("div");
+          date.className = "photo-date";
+
+          if (photo.date_reception) {
+            date.textContent =
+              "Reçue : " + photo.date_reception;
+          }
+
+          info.append(nom, statut, date);
+
+          const bouton = document.createElement("button");
+          bouton.type = "button";
+          bouton.className = "bouton bouton-supprimer";
+          bouton.textContent = "Supprimer";
+
+          bouton.addEventListener("click", () => {
+            supprimerPhoto(photo.id, photo.nom_fichier);
+          });
+
+          ligne.append(info, bouton);
+          liste.appendChild(ligne);
+        });
+
+      } catch (erreurPhotos) {
+        liste.textContent = erreurPhotos.message;
+        liste.className = "message erreur";
+        compteur.textContent = "Nombre de photos indisponible.";
+      }
+    }
+
+    async function envoyerPhotos() {
+      const champ = document.getElementById("fichiersPhotos");
+      const bouton = document.getElementById("boutonEnvoyer");
+      const fichiers = Array.from(champ.files || []);
+
+      if (fichiers.length === 0) {
+        afficherMessagePhotos(
+          "Veuillez sélectionner au moins une photo.",
+          "erreur"
+        );
+        return;
+      }
+
+      if (fichiers.length > 10) {
+        afficherMessagePhotos(
+          "Vous pouvez envoyer un maximum de 10 photos par envoi.",
+          "erreur"
+        );
+        return;
+      }
+
+      if (nombrePhotos + fichiers.length > limitePhotos) {
+        afficherMessagePhotos(
+          "Vous dépassez la limite de 50 photos.",
+          "erreur"
+        );
+        return;
+      }
+
+      const formulaire = new FormData();
+
+      fichiers.forEach(fichier => {
+        formulaire.append("photos", fichier);
+      });
+
+      bouton.disabled = true;
+      afficherMessagePhotos("Envoi de vos photos en cours...");
+
+      try {
+        const reponse = await fetch("/api/mes-photos", {
+          method: "POST",
+          credentials: "same-origin",
+          body: formulaire
+        });
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok || !resultat.succes) {
+          throw new Error(
+            resultat.erreur || "L'envoi des photos a échoué."
+          );
+        }
+
+        champ.value = "";
+
+        afficherMessagePhotos(
+          resultat.message || "Vos photos ont été envoyées.",
+          "succes"
+        );
+
+        await chargerPhotos();
+
+      } catch (erreurEnvoi) {
+        afficherMessagePhotos(erreurEnvoi.message, "erreur");
+      } finally {
+        bouton.disabled = false;
+      }
+    }
+
+    async function supprimerPhoto(id, nom) {
+      const confirmation = confirm(
+        "Voulez-vous vraiment supprimer cette photo : " +
+        (nom || "sans nom") +
+        " ?\n\nUne photo approuvée sera également retirée de votre profil public."
+      );
+
+      if (!confirmation) {
+        return;
+      }
+
+      afficherMessagePhotos("Suppression de la photo en cours...");
+
+      try {
+        const reponse = await fetch("/api/mes-photos", {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({ id: id })
+        });
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok || !resultat.succes) {
+          throw new Error(
+            resultat.erreur || "La suppression a échoué."
+          );
+        }
+
+        afficherMessagePhotos(
+          resultat.message || "Photo supprimée.",
+          "succes"
+        );
+
+        await chargerPhotos();
+
+      } catch (erreurSuppression) {
+        afficherMessagePhotos(
+          erreurSuppression.message,
+          "erreur"
+        );
       }
     }
 
