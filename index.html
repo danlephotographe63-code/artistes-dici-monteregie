@@ -18,8 +18,8 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Artistes d'ici – Montérégie">
- 
- 
+
+
 <meta name="twitter:description" content="Découvrez gratuitement les talents d'ici : photographie, peinture, arts numériques, spectacles, sports, sculpture et artisanat.">
   <style>
     :root {
@@ -301,6 +301,101 @@
       margin-bottom: 12px;
     }
 
+
+
+    /* ARTISTES EN VEDETTE */
+    .vedettes-grille {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      text-align: left;
+    }
+
+    .vedette-carte {
+      display: flex;
+      flex-direction: column;
+      background: #202020;
+      border: 1px solid #554522;
+      border-radius: 9px;
+      overflow: hidden;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .vedette-carte:hover {
+      transform: translateY(-4px);
+      border-color: var(--or-pale);
+    }
+
+    .vedette-photo {
+      display: block;
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      background: #111;
+      border-bottom: 1px solid #554522;
+    }
+
+    .vedette-sans-photo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 250px;
+      color: var(--or-pale);
+      background: linear-gradient(135deg, #292318, #111);
+      font-size: 54px;
+      border-bottom: 1px solid #554522;
+    }
+
+    .vedette-contenu {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px;
+    }
+
+    .vedette-contenu h3 {
+      color: var(--or-pale);
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+
+    .vedette-contenu p {
+      color: var(--gris);
+      margin-bottom: 16px;
+    }
+
+    .vedette-contenu .bouton {
+      margin-top: auto;
+    }
+
+    .vedettes-message {
+      color: var(--gris);
+      text-align: center;
+      padding: 25px;
+      border: 1px solid #44391f;
+      border-radius: 8px;
+      background: #191919;
+    }
+
+    @media (max-width: 900px) {
+      .vedettes-grille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .vedettes-grille {
+        grid-template-columns: 1fr;
+      }
+
+      .vedette-photo,
+      .vedette-sans-photo {
+        height: 230px;
+      }
+    }
+
     .engagement {
       max-width: 850px;
       margin: auto;
@@ -382,10 +477,6 @@
 
       .engagement {
         padding: 25px;
-      }
-
-      .carte-contenu {
-        padding: 20px;
       }
     }
   </style>
@@ -626,6 +717,23 @@
     </div>
   </section>
 
+
+
+  <!-- ARTISTES EN VEDETTE : TROIS PROFILS PUBLIÉS CHOISIS AUTOMATIQUEMENT -->
+  <section class="section" id="artistes-vedette">
+    <div class="section-interieure">
+      <h2>Artistes en vedette</h2>
+      <div class="ligne-or"></div>
+      <p class="intro">
+        Découvrez quelques artistes de notre communauté et laissez-vous inspirer
+        par leurs créations et leurs talents.
+      </p>
+      <div class="vedettes-grille" id="grille-artistes-vedette" aria-live="polite">
+        <p class="vedettes-message">Chargement des artistes...</p>
+      </div>
+    </div>
+  </section>
+
   <!-- INSCRIPTION DES ARTISTES -->
   <section class="section appel" id="inscription">
     <div class="section-interieure">
@@ -652,7 +760,7 @@
 
         <p style="margin-top: 20px;">
           <strong>
-            Ajoutez jusqu'à 10 photos pour mettre vos réalisations en valeur.
+            Ajoutez jusqu'à 50 photos pour mettre vos réalisations en valeur.
           </strong>
         </p>
 
@@ -707,6 +815,97 @@
   </p>
 
 </footer>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+  const grille = document.getElementById("grille-artistes-vedette");
+  if (!grille) return;
+
+  try {
+    // Cette API publique retourne uniquement les profils au statut « Publie ».
+    const reponse = await fetch("/api/artistes");
+    if (!reponse.ok) {
+      throw new Error("Impossible de charger les artistes.");
+    }
+
+    const artistes = await reponse.json();
+    const admissibles = Array.isArray(artistes)
+      ? artistes.filter(function (artiste) {
+          return artiste && artiste.id != null && artiste.nom;
+        })
+      : [];
+
+    // Mélanger les profils publiés et en sélectionner trois au maximum.
+    for (let i = admissibles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [admissibles[i], admissibles[j]] = [admissibles[j], admissibles[i]];
+    }
+
+    const selection = admissibles.slice(0, 3);
+    grille.replaceChildren();
+
+    if (selection.length === 0) {
+      const message = document.createElement("p");
+      message.className = "vedettes-message";
+      message.textContent = "Les artistes en vedette seront affichés ici dès que des profils seront publiés.";
+      grille.appendChild(message);
+      return;
+    }
+
+    selection.forEach(function (artiste) {
+      const carte = document.createElement("article");
+      carte.className = "vedette-carte";
+
+      if (artiste.photo) {
+        const image = document.createElement("img");
+        image.className = "vedette-photo";
+        image.src = artiste.photo;
+        image.alt = "Photo de " + artiste.nom;
+        image.loading = "lazy";
+        image.decoding = "async";
+        carte.appendChild(image);
+      } else {
+        const sansPhoto = document.createElement("div");
+        sansPhoto.className = "vedette-sans-photo";
+        sansPhoto.setAttribute("aria-hidden", "true");
+        sansPhoto.textContent = "✦";
+        carte.appendChild(sansPhoto);
+      }
+
+      const contenu = document.createElement("div");
+      contenu.className = "vedette-contenu";
+
+      const nom = document.createElement("h3");
+      nom.textContent = artiste.nom;
+      contenu.appendChild(nom);
+
+      const details = document.createElement("p");
+      details.textContent = [artiste.discipline, artiste.municipalite]
+        .filter(Boolean)
+        .join(" · ");
+      contenu.appendChild(details);
+
+      const lien = document.createElement("a");
+      lien.className = "bouton";
+      lien.href = "modele-artiste.html?id=" + encodeURIComponent(artiste.id);
+      lien.textContent = "Découvrir son univers";
+      contenu.appendChild(lien);
+
+      carte.appendChild(contenu);
+      grille.appendChild(carte);
+    });
+  } catch (erreur) {
+    console.error("Erreur lors du chargement des artistes en vedette :", erreur);
+    grille.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "vedettes-message";
+    message.textContent = "Les artistes en vedette ne peuvent pas être chargés pour le moment.";
+    grille.appendChild(message);
+  }
+});
+</script>
 
 </body>
 </html>
