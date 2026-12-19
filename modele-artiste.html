@@ -38,23 +38,45 @@
 
     .hero {
       text-align: center;
-      padding: 85px 20px 75px;
-      background:
-        radial-gradient(ellipse at center, #292317 0%, #171717 48%, #101010 100%);
+      padding: 55px 20px 45px;
+      background: radial-gradient(ellipse at center, #292317, #101010 75%);
       border-bottom: 1px solid #725b2d;
+    }
+
+    .photo-principale-conteneur {
+      width: 230px;
+      height: 230px;
+      margin: 0 auto 25px;
+      border: 3px solid #c9a44c;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #191919;
+      box-shadow: 0 0 30px rgba(201,164,76,.2);
+    }
+
+    .photo-principale-conteneur img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .hero h1 {
       color: #e5cc83;
-      font-size: clamp(32px, 5vw, 52px);
-      margin-bottom: 12px;
-      letter-spacing: 1px;
+      font-size: clamp(32px, 5vw, 50px);
+      margin-bottom: 10px;
     }
 
-    .hero p {
+    .hero .identite {
       color: #d2b66b;
       font-size: 18px;
-      letter-spacing: 1px;
+      letter-spacing: .5px;
+    }
+
+    .hero .municipalite {
+      color: #c9c3b5;
+      font-size: 15px;
+      margin-top: 5px;
     }
 
     main {
@@ -64,12 +86,12 @@
     }
 
     section {
-      margin-bottom: 65px;
+      margin-bottom: 60px;
     }
 
     h2 {
       color: #e5cc83;
-      font-size: 29px;
+      font-size: 28px;
       margin-bottom: 25px;
       text-align: center;
     }
@@ -82,7 +104,7 @@
       border-radius: 12px;
       padding: 38px;
       text-align: center;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 25px rgba(0,0,0,.25);
     }
 
     .presentation p,
@@ -93,8 +115,6 @@
       white-space: pre-line;
       font-size: 16px;
     }
-
-    /* GALERIE PRINCIPALE */
 
     .galerie {
       display: grid;
@@ -110,15 +130,13 @@
       border-radius: 10px;
       overflow: hidden;
       text-align: center;
-      box-shadow: 0 7px 22px rgba(0, 0, 0, 0.35);
-      transition: transform 0.3s ease, border-color 0.3s ease,
-                  box-shadow 0.3s ease;
+      box-shadow: 0 7px 22px rgba(0,0,0,.35);
+      transition: transform .3s ease, border-color .3s ease;
     }
 
     .photo:hover {
       transform: translateY(-5px);
       border-color: #e5cc83;
-      box-shadow: 0 12px 30px rgba(201, 164, 76, 0.15);
     }
 
     .photo img {
@@ -127,7 +145,7 @@
       height: 290px;
       object-fit: cover;
       cursor: zoom-in;
-      transition: transform 0.45s ease;
+      transition: transform .45s ease;
     }
 
     .photo:hover img {
@@ -139,11 +157,11 @@
       padding: 13px 10px;
       font-size: 14px;
       background: #171717;
-      border-top: 1px solid rgba(154, 122, 53, 0.35);
+      border-top: 1px solid rgba(154,122,53,.35);
     }
 
     .coordonnees p {
-      margin: 8px 0;
+      margin: 10px 0;
       color: #d0ccc2;
     }
 
@@ -154,7 +172,7 @@
 
     .coordonnees a:hover,
     footer a:hover {
-      color: #ffffff;
+      color: #fff;
     }
 
     .retour {
@@ -170,12 +188,10 @@
       border-radius: 6px;
       text-decoration: none;
       font-weight: bold;
-      transition: transform 0.2s ease, background 0.2s ease;
     }
 
     .bouton:hover {
       background: #f0d995;
-      transform: translateY(-2px);
     }
 
     #message {
@@ -184,14 +200,12 @@
       padding: 25px;
     }
 
-    /* AGRANDISSEMENT DES PHOTOS */
-
     .agrandissement {
       display: none;
       position: fixed;
       z-index: 1000;
       inset: 0;
-      background: rgba(0, 0, 0, 0.96);
+      background: rgba(0,0,0,.96);
       align-items: center;
       justify-content: center;
       padding: 25px;
@@ -208,7 +222,6 @@
       object-fit: contain;
       border: 2px solid #c9a44c;
       border-radius: 6px;
-      box-shadow: 0 0 35px rgba(201, 164, 76, 0.2);
     }
 
     .fermer {
@@ -236,8 +249,6 @@
       text-decoration: none;
     }
 
-    /* ÉCRANS MOYENS */
-
     @media (max-width: 1150px) {
       main {
         padding: 45px 25px;
@@ -253,8 +264,6 @@
       }
     }
 
-    /* TABLETTES */
-
     @media (max-width: 800px) {
       .galerie {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -264,20 +273,23 @@
       .photo img {
         height: 240px;
       }
-
-      .hero {
-        padding: 65px 18px;
-      }
     }
 
-    /* CELLULAIRES */
-
     @media (max-width: 520px) {
+      .hero {
+        padding: 40px 15px;
+      }
+
+      .photo-principale-conteneur {
+        width: 175px;
+        height: 175px;
+      }
+
       .hero h1 {
         font-size: 30px;
       }
 
-      .hero p {
+      .hero .identite {
         font-size: 15px;
       }
 
@@ -334,8 +346,13 @@
   </header>
 
   <section class="hero">
+    <div class="photo-principale-conteneur" id="conteneur-photo-principale" hidden>
+      <img id="photo-principale" src="" alt="Photo principale de l'artiste">
+    </div>
+
     <h1 id="nom">Chargement...</h1>
-    <p id="discipline">Profil d'artiste</p>
+    <p class="identite" id="discipline">Profil d'artiste</p>
+    <p class="municipalite" id="municipalite-hero"></p>
   </section>
 
   <main>
@@ -360,7 +377,7 @@
 
       <section class="coordonnees" id="section-contact" hidden>
         <h2>Découvrir et contacter l'artiste</h2>
-        <p id="municipalite"></p>
+        <p id="municipalite-contact"></p>
         <p id="site-web"></p>
       </section>
 
@@ -423,12 +440,18 @@
           artiste.nom || "Artiste";
 
         document.getElementById("discipline").textContent =
-          [artiste.discipline, artiste.municipalite]
-            .filter(Boolean)
-            .join(" · ");
+          artiste.discipline || "Artiste";
+
+        document.getElementById("municipalite-hero").textContent =
+          artiste.municipalite || "";
 
         document.getElementById("presentation").textContent =
           artiste.presentation || "Présentation à venir.";
+
+        document.getElementById("municipalite-contact").textContent =
+          artiste.municipalite
+            ? "Municipalité : " + artiste.municipalite
+            : "";
 
         if (artiste.description_oeuvres) {
           document.getElementById("description").textContent =
@@ -437,9 +460,6 @@
           document.getElementById("section-description").hidden =
             false;
         }
-
-        document.getElementById("municipalite").textContent =
-          artiste.municipalite || "";
 
         function ajouterPhoto(fichier, titre) {
           const cadre = document.createElement("figure");
@@ -476,7 +496,13 @@
           { fichier: "10-cowgirl-cheval.jpg", titre: "Cowgirl et cheval" }
         ];
 
+        let premierePhoto = artiste.photo || "";
+
         if (Number(artiste.id) === 3) {
+          if (!premierePhoto) {
+            premierePhoto = photosDaniel[0].fichier;
+          }
+
           photosDaniel.forEach(function (photo) {
             ajouterPhoto(photo.fichier, photo.titre);
           });
@@ -484,7 +510,6 @@
         } else {
           let nombrePhotos = 0;
 
-          // Photo déjà enregistrée dans le profil.
           if (artiste.photo) {
             ajouterPhoto(
               artiste.photo,
@@ -501,7 +526,12 @@
                   photo.url,
                   photo.nom_fichier || "Œuvre de l'artiste"
                 );
+
                 nombrePhotos++;
+
+                if (!premierePhoto) {
+                  premierePhoto = photo.url;
+                }
               }
             });
           }
@@ -513,6 +543,20 @@
               "Les photos de l'artiste seront ajoutées ici.";
             galerie.appendChild(cadre);
           }
+        }
+
+        // Afficher la photo principale du profil.
+        if (premierePhoto) {
+          const photoPrincipale =
+            document.getElementById("photo-principale");
+
+          photoPrincipale.src = premierePhoto;
+          photoPrincipale.alt =
+            "Photo principale de " + (artiste.nom || "l'artiste");
+
+          document.getElementById(
+            "conteneur-photo-principale"
+          ).hidden = false;
         }
 
         // Site Web autorisé par l'artiste.
