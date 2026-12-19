@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon espace artiste | Artistes d'ici</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #111;
+      color: #eee;
+      font-family: Arial, sans-serif;
+      padding: 25px 15px;
+    }
+
+    .conteneur {
+      width: 100%;
+      max-width: 850px;
+      margin: 30px auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 20px;
+      background: #1c1c1c;
+      border: 1px solid #a98943;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      color: #d5b45c;
+      margin: 0 0 10px;
+    }
+
+    h2 {
+      color: #d5b45c;
+      border-bottom: 1px solid #66552e;
+      padding-bottom: 10px;
+      margin-top: 0;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #ccc;
+    }
+
+    .carte {
+      background: #1c1c1c;
+      border: 1px solid #66552e;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    .champ {
+      margin-bottom: 18px;
+    }
+
+    .champ strong {
+      display: block;
+      color: #d5b45c;
+      margin-bottom: 6px;
+    }
+
+    .valeur {
+      color: #eee;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .message {
+      text-align: center;
+      padding: 20px;
+      color: #d5b45c;
+      line-height: 1.6;
+    }
+
+    .erreur {
+      color: #ff9999;
+    }
+
+    .cache {
+      display: none;
+    }
+
+    a {
+      color: #d5b45c;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      text-align: center;
+      color: #888;
+      font-size: 13px;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="conteneur">
+
+    <header>
+      <h1>Artistes d'ici</h1>
+      <p>Bienvenue dans votre espace personnel artiste.</p>
+    </header>
+
+    <div id="chargement" class="message">
+      Vérification de votre connexion...
+    </div>
+
+    <div id="contenu" class="cache">
+
+      <section class="carte">
+        <h2>Mon profil artiste</h2>
+
+        <div class="champ">
+          <strong>Nom</strong>
+          <div class="valeur" id="nom"></div>
+        </div>
+
+        <div class="champ">
+          <strong>Discipline artistique</strong>
+          <div class="valeur" id="discipline"></div>
+        </div>
+
+        <div class="champ">
+          <strong>Municipalité</strong>
+          <div class="valeur" id="municipalite"></div>
+        </div>
+
+        <div class="champ">
+          <strong>Présentation</strong>
+          <div class="valeur" id="presentation"></div>
+        </div>
+
+        <div class="champ">
+          <strong>Description de mes œuvres</strong>
+          <div class="valeur" id="oeuvres"></div>
+        </div>
+      </section>
+
+      <section class="carte">
+        <h2>Mes coordonnées et mes liens</h2>
+
+        <div class="champ">
+          <strong>Site Web</strong>
+          <div class="valeur" id="siteWeb"></div>
+        </div>
+
+        <div class="champ">
+          <strong>Facebook</strong>
+          <div class="valeur" id="facebook"></div>
+        </div>
+
+        <div class="champ">
+          <strong>Instagram</strong>
+          <div class="valeur" id="instagram"></div>
+        </div>
+
+        <div class="champ">
+          <strong>TikTok</strong>
+          <div class="valeur" id="tiktok"></div>
+        </div>
+
+        <div class="champ">
+          <strong>Contact public</strong>
+          <div class="valeur" id="contact"></div>
+        </div>
+      </section>
+
+      <section class="carte">
+        <h2>Mon espace personnel</h2>
+        <p>
+          Vous êtes dans votre espace personnel artiste.
+          Les fonctions de modification de profil et de gestion
+          des photos seront ajoutées prochainement.
+        </p>
+      </section>
+
+    </div>
+
+    <div id="erreur" class="message erreur cache"></div>
+
+    <footer>
+      Artistes d'ici – Montérégie
+    </footer>
+
+  </main>
+
+  <script>
+    const chargement = document.getElementById("chargement");
+    const contenu = document.getElementById("contenu");
+    const erreur = document.getElementById("erreur");
+
+    function afficherValeur(id, valeur) {
+      document.getElementById(id).textContent =
+        valeur || "Non renseigné";
+    }
+
+    async function chargerProfil() {
+      try {
+        const reponse = await fetch("/api/session-artiste", {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        const resultat = await reponse.json();
+
+        if (!reponse.ok || !resultat.artiste) {
+          throw new Error(
+            resultat.erreur || "Connexion non autorisée."
+          );
+        }
+
+        const artiste = resultat.artiste;
+
+        afficherValeur("nom", artiste.nom);
+        afficherValeur("discipline", artiste.discipline);
+        afficherValeur("municipalite", artiste.municipalite);
+        afficherValeur("presentation", artiste.presentation);
+        afficherValeur("oeuvres", artiste.description_oeuvres);
+        afficherValeur("siteWeb", artiste.site_web);
+        afficherValeur("facebook", artiste.facebook);
+        afficherValeur("instagram", artiste.instagram);
+        afficherValeur("tiktok", artiste.tiktok);
+        afficherValeur("contact", artiste.contact_public);
+
+        chargement.classList.add("cache");
+        contenu.classList.remove("cache");
+
+      } catch (erreurConnexion) {
+        chargement.classList.add("cache");
+        erreur.textContent =
+          erreurConnexion.message +
+          " Veuillez retourner à la page de connexion.";
+        erreur.classList.remove("cache");
+      }
+    }
+
+    chargerProfil();
+  </script>
+
+</body>
+</html>
