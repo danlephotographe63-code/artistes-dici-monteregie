@@ -9,9 +9,35 @@ export async function onRequestGet({ env }) {
 
   try {
     const result = await env.DB.prepare(
-      `SELECT id, nom, discipline, municipalite,
-              presentation, site_web, photo,
-              description_oeuvres, contact_public
+      `SELECT
+         id,
+         nom,
+         discipline,
+         municipalite,
+         presentation,
+
+         CASE
+           WHEN COALESCE(liens_publics_autorises, 0) = 1
+           THEN site_web
+           ELSE NULL
+         END AS site_web,
+
+         CASE
+           WHEN COALESCE(liens_publics_autorises, 0) = 1
+           THEN facebook
+           ELSE NULL
+         END AS facebook,
+
+         CASE
+           WHEN COALESCE(liens_publics_autorises, 0) = 1
+           THEN instagram
+           ELSE NULL
+         END AS instagram,
+
+         photo,
+         description_oeuvres,
+         contact_public
+
        FROM artistes
        WHERE statut = 'Publie'
        ORDER BY nom ASC`
