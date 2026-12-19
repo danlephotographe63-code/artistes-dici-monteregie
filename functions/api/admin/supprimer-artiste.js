@@ -72,8 +72,8 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  // Protection permanente des deux profils existants.
-  if ([1, 3].includes(id)) {
+  // Le profil publié numéro 3 reste protégé.
+  if (id === 3) {
     return Response.json(
       { erreur: "Ce profil est protégé contre la suppression." },
       { status: 403 }
