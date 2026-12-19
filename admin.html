@@ -7,9 +7,7 @@
 <title>Administration | Artistes d'ici – Montérégie</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -24,13 +22,8 @@ body {
   margin: 40px auto;
 }
 
-h1, h2 {
-  color: #d4af37;
-}
-
-h1 {
-  text-align: center;
-}
+h1, h2 { color: #d4af37; }
+h1 { text-align: center; }
 
 .subtitle {
   text-align: center;
@@ -73,37 +66,15 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: #f0cf62;
-}
+button:hover { background: #f0cf62; }
+button:disabled { opacity: .45; cursor: not-allowed; }
 
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
-}
+button.vert { background: #4caf50; color: white; }
+button.rouge { background: #a93232; color: white; }
+button.gris { background: #555; color: white; }
 
-button.vert {
-  background: #4caf50;
-  color: white;
-}
-
-button.rouge {
-  background: #a93232;
-  color: white;
-}
-
-button.gris {
-  background: #555;
-  color: white;
-}
-
-#message {
-  color: #f0cf62;
-}
-
-#dashboard {
-  display: none;
-}
+#message { color: #f0cf62; }
+#dashboard { display: none; }
 
 .section {
   border-top: 1px solid #8a7130;
@@ -129,9 +100,7 @@ button.gris {
   color: #f0cf62;
 }
 
-.publie {
-  color: #69c779;
-}
+.publie { color: #69c779; }
 
 .protege {
   color: #aaa;
@@ -145,9 +114,7 @@ button.gris {
   gap: 8px;
 }
 
-.actions button {
-  margin-top: 5px;
-}
+.actions button { margin-top: 5px; }
 
 .formulaire-edition {
   display: none;
@@ -188,17 +155,9 @@ button.gris {
 }
 
 @media (max-width: 600px) {
-  body {
-    padding: 12px;
-  }
-
-  .container {
-    margin: 20px auto;
-  }
-
-  .panel {
-    padding: 15px;
-  }
+  body { padding: 12px; }
+  .container { margin: 20px auto; }
+  .panel { padding: 15px; }
 }
 </style>
 </head>
@@ -209,34 +168,28 @@ button.gris {
 <h1>ARTISTES D'ICI – MONTÉRÉGIE</h1>
 <p class="subtitle">Espace d'administration</p>
 
-<!-- CONNEXION ADMINISTRATEUR -->
 <section class="panel" id="connexion">
   <h2>Accès administrateur</h2>
   <p>Veuillez entrer votre mot de passe.</p>
-
   <input
     type="password"
     id="password"
     placeholder="Mot de passe administrateur"
     autocomplete="current-password"
   >
-
   <button onclick="connecter()">Se connecter</button>
   <p id="message"></p>
 </section>
 
-<!-- TABLEAU DE BORD -->
 <section class="panel" id="dashboard">
   <h2>Tableau de bord</h2>
 
-  <!-- CANDIDATURES -->
   <div class="section">
     <h2>Candidatures reçues</h2>
     <div id="listeCandidatures">Chargement...</div>
     <button onclick="chargerCandidatures()">Actualiser les candidatures</button>
   </div>
 
-  <!-- PHOTOS REÇUES -->
   <div class="section">
     <h2>Photos reçues</h2>
     <p>
@@ -244,12 +197,10 @@ button.gris {
       Chaque photo doit être approuvée individuellement
       avant toute publication.
     </p>
-
     <div id="listePhotos">Chargement...</div>
     <button onclick="chargerPhotos()">Actualiser les photos</button>
   </div>
 
-  <!-- GESTION DES ARTISTES -->
   <div class="section">
     <h2>Gestion des artistes</h2>
     <p>Profils publiés et masqués.</p>
@@ -261,16 +212,12 @@ button.gris {
 </section>
 
 <a class="retour" href="index.html">Retour au site</a>
-
 </div>
 
 <script>
-
 const PROFILS_PROTEGES = [1, 3];
 
-/* =========================================
-   CONNEXION ADMINISTRATEUR
-========================================= */
+/* CONNEXION ADMINISTRATEUR */
 
 async function connecter() {
   const password = document.getElementById("password").value;
@@ -286,9 +233,7 @@ async function connecter() {
   try {
     const response = await fetch("/api/admin/login", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password })
     });
 
@@ -305,24 +250,17 @@ async function connecter() {
       chargerPhotos(),
       chargerArtistes()
     ]);
-
   } catch {
     message.textContent = "Erreur de connexion au serveur.";
   }
 }
 
-/* Connexion avec la touche Entrée */
-
 document.getElementById("password").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    connecter();
-  }
+  if (event.key === "Enter") connecter();
 });
 
 
-/* =========================================
-   GESTION DES CANDIDATURES
-========================================= */
+/* GESTION DES CANDIDATURES */
 
 async function chargerCandidatures() {
   const liste = document.getElementById("listeCandidatures");
@@ -412,7 +350,6 @@ async function chargerCandidatures() {
         note.textContent =
           "Candidature liée à un profil protégé : aucune action disponible.";
         bloc.appendChild(note);
-
       } else if (publie) {
         const note = document.createElement("p");
         note.className = "protege";
@@ -424,16 +361,13 @@ async function chargerCandidatures() {
       bloc.appendChild(actions);
       liste.appendChild(bloc);
     });
-
   } catch {
     liste.textContent = "Erreur de chargement des candidatures.";
   }
 }
 
 
-/* =========================================
-   GESTION DES PHOTOS REÇUES
-========================================= */
+/* GESTION DES PHOTOS REÇUES */
 
 async function chargerPhotos() {
   const liste = document.getElementById("listePhotos");
@@ -502,7 +436,6 @@ async function chargerPhotos() {
             "rouge"
           )
         );
-
       } else {
         const note = document.createElement("p");
         note.className = "protege";
@@ -521,7 +454,6 @@ async function chargerPhotos() {
       bloc.append(titre, nomFichier, date, statut, image, actions);
       liste.appendChild(bloc);
     });
-
   } catch {
     liste.textContent = "Erreur de chargement des photos.";
   }
@@ -535,16 +467,12 @@ async function supprimerPhoto(id, nomFichier) {
     "ATTENTION : voulez-vous vraiment supprimer définitivement cette photo ?\n\n" +
     "Fichier : " + (nomFichier || "Photo sans nom") +
     "\n\nCette action est irréversible."
-  )) {
-    return;
-  }
+  )) return;
 
   try {
     const response = await fetch("/api/admin/supprimer-photo", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id })
     });
 
@@ -557,7 +485,6 @@ async function supprimerPhoto(id, nomFichier) {
 
     alert("La photo a été supprimée définitivement.");
     await chargerPhotos();
-
   } catch {
     alert("Erreur de communication avec le serveur.");
   }
@@ -569,16 +496,12 @@ async function supprimerPhoto(id, nomFichier) {
 async function modererPhoto(id, statut) {
   const action = statut === "Approuvée" ? "approuver" : "refuser";
 
-  if (!confirm("Voulez-vous vraiment " + action + " cette photo ?")) {
-    return;
-  }
+  if (!confirm("Voulez-vous vraiment " + action + " cette photo ?")) return;
 
   try {
     const response = await fetch("/api/admin/moderer-photo", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, statut })
     });
 
@@ -591,16 +514,13 @@ async function modererPhoto(id, statut) {
 
     alert("Décision enregistrée : " + statut + ".");
     await chargerPhotos();
-
   } catch {
     alert("Erreur de communication avec le serveur.");
   }
 }
 
 
-/* =========================================
-   GESTION DES ARTISTES
-========================================= */
+/* GESTION DES ARTISTES */
 
 async function chargerArtistes() {
   const liste = document.getElementById("listeArtistes");
@@ -650,9 +570,15 @@ async function chargerArtistes() {
         const note = document.createElement("p");
         note.className = "protege";
         note.textContent =
-          "Profil protégé : aucune modification depuis ce panneau.";
+          "Profil protégé : seules les coordonnées publiques peuvent être modifiées.";
         bloc.appendChild(note);
 
+        actions.appendChild(
+          creerBouton(
+            "Modifier les liens publics",
+            () => afficherEditionLiensProteges(artiste, bloc)
+          )
+        );
       } else {
         actions.appendChild(
           creerBouton("Modifier", () => afficherEdition(artiste, bloc))
@@ -690,16 +616,13 @@ async function chargerArtistes() {
       bloc.appendChild(actions);
       liste.appendChild(bloc);
     });
-
   } catch {
     liste.textContent = "Erreur de chargement des artistes.";
   }
 }
 
 
-/* =========================================
-   CRÉATION D'UN LIEN PRIVÉ POUR LES PHOTOS
-========================================= */
+/* CRÉATION D'UN LIEN PRIVÉ POUR LES PHOTOS */
 
 async function creerLienPhoto(id) {
   if (!id || PROFILS_PROTEGES.includes(Number(id))) {
@@ -712,16 +635,12 @@ async function creerLienPhoto(id) {
     "Limite : 10 photos maximum par envoi, 5 Mo par photo et 50 Mo au total par envoi.\n\n" +
     "Un maximum de 50 photos peut être associé au profil. Pour chaque nouvel envoi, vous devrez créer un nouveau lien privé.\n\n" +
     "Le lien sera valide pendant 7 jours et utilisable une seule fois."
-  )) {
-    return;
-  }
+  )) return;
 
   try {
     const response = await fetch("/api/admin/creer-lien-photo", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id })
     });
 
@@ -743,41 +662,30 @@ async function creerLienPhoto(id) {
     ).href;
 
     prompt("Voici le lien privé à transmettre à l'artiste :", lienComplet);
-
   } catch {
     alert("Erreur de communication avec le serveur lors de la création du lien.");
   }
 }
 
 
-/* =========================================
-   CRÉATION DES BOUTONS
-========================================= */
+/* CRÉATION DES BOUTONS */
 
 function creerBouton(texte, action, classe = "") {
   const bouton = document.createElement("button");
   bouton.textContent = texte;
 
-  if (classe) {
-    bouton.className = classe;
-  }
+  if (classe) bouton.className = classe;
 
   bouton.onclick = action;
-
   return bouton;
 }
 
 
-/* =========================================
-   MODIFICATION D'UN PROFIL ARTISTE
-========================================= */
+/* MODIFICATION D'UN PROFIL ARTISTE */
 
 function afficherEdition(artiste, bloc) {
   const ancien = bloc.querySelector(".formulaire-edition");
-
-  if (ancien) {
-    ancien.remove();
-  }
+  if (ancien) ancien.remove();
 
   const formulaire = document.createElement("div");
   formulaire.className = "formulaire-edition";
@@ -820,27 +728,17 @@ function afficherEdition(artiste, bloc) {
         option.textContent = t;
         champ.appendChild(option);
       });
-
     } else if (type === "textarea") {
       champ = document.createElement("textarea");
-
     } else if (type === "select" && cle === "contact_public") {
       champ = document.createElement("select");
 
-      [
-        "",
-        "Courriel",
-        "Site Web",
-        "Facebook",
-        "Instagram",
-        "Aucun"
-      ].forEach(v => {
+      ["", "Courriel", "Site Web", "Facebook", "Instagram", "Aucun"].forEach(v => {
         const option = document.createElement("option");
         option.value = v;
         option.textContent = v || "Non précisé";
         champ.appendChild(option);
       });
-
     } else {
       champ = document.createElement("input");
       champ.type = type;
@@ -854,7 +752,6 @@ function afficherEdition(artiste, bloc) {
     formulaire.appendChild(label);
   });
 
-  // Consentement explicite pour afficher publiquement les liens.
   const consentementLabel = document.createElement("label");
   consentementLabel.style.display = "block";
   consentementLabel.style.marginTop = "18px";
@@ -887,23 +784,17 @@ function afficherEdition(artiste, bloc) {
       const donnees = { id: artiste.id };
 
       Object.keys(controles).forEach(cle => {
-        if (cle === "liens_publics_autorises") {
-          donnees[cle] = controles[cle].checked;
-        } else {
-          donnees[cle] = controles[cle].value;
-        }
+        donnees[cle] = cle === "liens_publics_autorises"
+          ? controles[cle].checked
+          : controles[cle].value;
       });
 
-      if (!confirm("Enregistrer les modifications de ce profil ?")) {
-        return;
-      }
+      if (!confirm("Enregistrer les modifications de ce profil ?")) return;
 
       try {
         const response = await fetch("/api/admin/modifier-artiste", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(donnees)
         });
 
@@ -916,11 +807,9 @@ function afficherEdition(artiste, bloc) {
 
         alert("Profil modifié.");
         await chargerArtistes();
-
       } catch {
         alert("Erreur de communication.");
       }
-
     }, "vert")
   );
 
@@ -932,23 +821,119 @@ function afficherEdition(artiste, bloc) {
 }
 
 
-/* =========================================
-   MODIFIER LE STATUT D'UN ARTISTE
-========================================= */
+/* MODIFICATION DES LIENS DES PROFILS PROTÉGÉS */
+
+function afficherEditionLiensProteges(artiste, bloc) {
+  const ancien = bloc.querySelector(".formulaire-edition");
+  if (ancien) ancien.remove();
+
+  const formulaire = document.createElement("div");
+  formulaire.className = "formulaire-edition";
+  formulaire.style.display = "block";
+
+  const controles = {};
+
+  const champs = [
+    ["site_web", "Site Web", artiste.site_web],
+    ["facebook", "Lien Facebook", artiste.facebook],
+    ["instagram", "Lien Instagram", artiste.instagram]
+  ];
+
+  champs.forEach(([cle, etiquette, valeur]) => {
+    const label = document.createElement("label");
+    label.textContent = etiquette;
+
+    const champ = document.createElement("input");
+    champ.type = "url";
+    champ.placeholder = "https://";
+    champ.value = valeur || "";
+    champ.id = "liens-proteges-" + artiste.id + "-" + cle;
+
+    controles[cle] = champ;
+    label.appendChild(champ);
+    formulaire.appendChild(label);
+  });
+
+  const consentementLabel = document.createElement("label");
+  consentementLabel.style.display = "block";
+  consentementLabel.style.marginTop = "18px";
+
+  const consentement = document.createElement("input");
+  consentement.type = "checkbox";
+  consentement.checked = Number(artiste.liens_publics_autorises) === 1;
+  consentement.style.width = "auto";
+  consentement.style.marginRight = "10px";
+
+  controles.liens_publics_autorises = consentement;
+
+  consentementLabel.appendChild(consentement);
+  consentementLabel.appendChild(
+    document.createTextNode(
+      "J'autorise l'affichage public de mes liens Site Web, Facebook et Instagram."
+    )
+  );
+
+  formulaire.appendChild(consentementLabel);
+
+  const note = document.createElement("p");
+  note.className = "protege";
+  note.textContent =
+    "Les autres informations et les photos de ce profil resteront protégées.";
+  formulaire.appendChild(note);
+
+  formulaire.appendChild(
+    creerBouton("Enregistrer les liens", async () => {
+      const donnees = { id: artiste.id };
+
+      donnees.site_web = controles.site_web.value;
+      donnees.facebook = controles.facebook.value;
+      donnees.instagram = controles.instagram.value;
+      donnees.liens_publics_autorises =
+        controles.liens_publics_autorises.checked;
+
+      if (!confirm("Enregistrer les liens publics de ce profil ?")) return;
+
+      try {
+        const response = await fetch("/api/admin/modifier-artiste", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(donnees)
+        });
+
+        const resultat = await response.json();
+
+        if (!response.ok) {
+          alert(resultat.erreur || "Modification des liens impossible.");
+          return;
+        }
+
+        alert("Les liens publics ont été enregistrés.");
+        await chargerArtistes();
+      } catch {
+        alert("Erreur de communication.");
+      }
+    }, "vert")
+  );
+
+  formulaire.appendChild(
+    creerBouton("Annuler", () => formulaire.remove(), "gris")
+  );
+
+  bloc.appendChild(formulaire);
+}
+
+
+/* MODIFIER LE STATUT D'UN ARTISTE */
 
 async function changerStatutArtiste(id, statut) {
   const action = statut === "Masqué" ? "masquer" : "republier";
 
-  if (!confirm("Voulez-vous vraiment " + action + " ce profil ?")) {
-    return;
-  }
+  if (!confirm("Voulez-vous vraiment " + action + " ce profil ?")) return;
 
   try {
     const response = await fetch("/api/admin/gerer-statut-artiste", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, statut })
     });
 
@@ -961,31 +946,24 @@ async function changerStatutArtiste(id, statut) {
 
     alert("Statut modifié.");
     await chargerArtistes();
-
   } catch {
     alert("Erreur de communication.");
   }
 }
 
 
-/* =========================================
-   SUPPRESSION D'UN PROFIL ARTISTE
-========================================= */
+/* SUPPRESSION D'UN PROFIL ARTISTE */
 
 async function supprimerArtiste(id) {
   if (!confirm(
     "ATTENTION : supprimer définitivement ce profil ? " +
     "Cette action est irréversible."
-  )) {
-    return;
-  }
+  )) return;
 
   try {
     const response = await fetch("/api/admin/supprimer-artiste", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id })
     });
 
@@ -1002,28 +980,21 @@ async function supprimerArtiste(id) {
       chargerArtistes(),
       chargerCandidatures()
     ]);
-
   } catch {
     alert("Erreur de communication.");
   }
 }
 
 
-/* =========================================
-   SUPPRESSION D'UNE CANDIDATURE REFUSÉE
-========================================= */
+/* SUPPRESSION D'UNE CANDIDATURE REFUSÉE */
 
 async function supprimerCandidature(id) {
-  if (!confirm("Supprimer définitivement cette candidature refusée ?")) {
-    return;
-  }
+  if (!confirm("Supprimer définitivement cette candidature refusée ?")) return;
 
   try {
     const response = await fetch("/api/admin/supprimer-candidature", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id })
     });
 
@@ -1036,28 +1007,21 @@ async function supprimerCandidature(id) {
 
     alert("Candidature supprimée.");
     await chargerCandidatures();
-
   } catch {
     alert("Erreur de communication.");
   }
 }
 
 
-/* =========================================
-   MODIFICATION DU STATUT D'UNE CANDIDATURE
-========================================= */
+/* MODIFICATION DU STATUT D'UNE CANDIDATURE */
 
 async function modifierStatut(id, statut) {
-  if (!confirm("Voulez-vous vraiment changer le statut de cette candidature ?")) {
-    return;
-  }
+  if (!confirm("Voulez-vous vraiment changer le statut de cette candidature ?")) return;
 
   try {
     const response = await fetch("/api/admin/statut", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, statut })
     });
 
@@ -1071,28 +1035,21 @@ async function modifierStatut(id, statut) {
       chargerCandidatures(),
       chargerArtistes()
     ]);
-
   } catch {
     alert("Erreur de communication avec le serveur.");
   }
 }
 
 
-/* =========================================
-   PUBLICATION D'UN ARTISTE
-========================================= */
+/* PUBLICATION D'UN ARTISTE */
 
 async function publierArtiste(id) {
-  if (!confirm("Voulez-vous vraiment publier le profil de cet artiste ?")) {
-    return;
-  }
+  if (!confirm("Voulez-vous vraiment publier le profil de cet artiste ?")) return;
 
   try {
     const response = await fetch("/api/admin/publier", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id })
     });
 
@@ -1109,25 +1066,18 @@ async function publierArtiste(id) {
       chargerCandidatures(),
       chargerArtistes()
     ]);
-
   } catch {
     alert("Erreur de communication avec le serveur.");
   }
 }
 
 
-/* =========================================
-   FERMER LA SESSION ADMINISTRATEUR
-========================================= */
+/* FERMER LA SESSION ADMINISTRATEUR */
 
 async function deconnecter() {
-  await fetch("/api/admin/logout", {
-    method: "POST"
-  });
-
+  await fetch("/api/admin/logout", { method: "POST" });
   location.reload();
 }
-
 </script>
 </body>
 </html>
