@@ -143,6 +143,7 @@ export async function onRequestPost({ request, env }) {
     const site = lireLien("site_web");
     const facebook = lireLien("facebook");
     const instagram = lireLien("instagram");
+    const tiktok = lireLien("tiktok");
 
     // CONSENTEMENT À L'AFFICHAGE PUBLIC DES LIENS
     const consentementLiens = formulaire.get("liens_publics_autorises");
@@ -281,11 +282,12 @@ export async function onRequestPost({ request, env }) {
         site_web,
         facebook,
         instagram,
+        tiktok,
         liens_publics_autorises,
         description_oeuvres,
         contact_public
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       nom,
       courriel,
@@ -295,6 +297,7 @@ export async function onRequestPost({ request, env }) {
       site,
       facebook,
       instagram,
+      tiktok,
       liensPublicsAutorises,
       descriptionOeuvres,
       contact || null
