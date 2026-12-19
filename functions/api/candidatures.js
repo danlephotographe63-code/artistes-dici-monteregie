@@ -1,3 +1,4 @@
+
 export async function onRequestPost({ request, env }) {
   const objetsR2 = [];
   let candidatureId = null;
@@ -99,13 +100,68 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // SITE WEB ET DESCRIPTION
-    const siteWeb = formulaire.get("site_web");
-    const description = formulaire.get("description_oeuvres");
+    // VALIDATION DES LIENS
+    function lireLien(nomChamp) {
+      const valeur = formulaire.get(nomChamp);
 
-    const site = typeof siteWeb === "string"
-      ? siteWeb.trim() || null
-      : null;
+      if (valeur === null || valeur === "") {
+        return null;
+      }
+
+      if (typeof valeur !== "string") {
+        throw new Error(`Le lien ${nomChamp} est invalide.`);
+      }
+
+      const lien = valeur.trim();
+
+      if (!lien) {
+        return null;
+      }
+
+      if (lien.length > 500) {
+        throw new Error(`Le lien ${nomChamp} est trop long.`);
+      }
+
+      try {
+        const url = new URL(lien);
+
+        if (
+          !["https:", "http:"].includes(url.protocol) ||
+          !url.hostname.includes(".")
+        ) {
+          throw new Error();
+        }
+      } catch {
+        throw new Error(
+          `Veuillez fournir un lien valide pour ${nomChamp}. Utilisez une adresse commençant par https://.`
+        );
+      }
+
+      return lien;
+    }
+
+    const site = lireLien("site_web");
+    const facebook = lireLien("facebook");
+    const instagram = lireLien("instagram");
+
+    // CONSENTEMENT À L'AFFICHAGE PUBLIC DES LIENS
+    const consentementLiens = formulaire.get("liens_publics_autorises");
+
+    if (
+      consentementLiens !== null &&
+      consentementLiens !== "1"
+    ) {
+      return Response.json(
+        { erreur: "Le consentement à l'affichage public est invalide." },
+        { status: 400 }
+      );
+    }
+
+    const liensPublicsAutorises =
+      consentementLiens === "1" ? 1 : 0;
+
+    // DESCRIPTION DES ŒUVRES
+    const description = formulaire.get("description_oeuvres");
 
     const descriptionOeuvres = typeof description === "string"
       ? description.trim() || null
@@ -223,10 +279,13 @@ export async function onRequestPost({ request, env }) {
         municipalite,
         presentation,
         site_web,
+        facebook,
+        instagram,
+        liens_publics_autorises,
         description_oeuvres,
         contact_public
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       nom,
       courriel,
@@ -234,6 +293,9 @@ export async function onRequestPost({ request, env }) {
       municipalite,
       presentation,
       site,
+      facebook,
+      instagram,
+      liensPublicsAutorises,
       descriptionOeuvres,
       contact || null
     ).run();
@@ -313,7 +375,12 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json(
       {
-        erreur: "Impossible de recevoir la candidature et ses photos. Veuillez réessayer."
+        erreur: error.message && (
+          error.message.startsWith("Le lien") ||
+          error.message.startsWith("Veuillez fournir un lien")
+        )
+          ? error.message
+          : "Impossible de recevoir la candidature et ses photos. Veuillez réessayer."
       },
       { status: 500 }
     );
