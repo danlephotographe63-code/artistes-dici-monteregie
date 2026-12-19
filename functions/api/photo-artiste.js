@@ -35,6 +35,79 @@ async function verifierImage(fichier) {
   return null;
 }
 
+/* =====================================================
+   AFFICHER UNE PHOTO APPROUVÉE SUR LE PROFIL PUBLIC
+   ===================================================== */
+
+export async function onRequestGet({ request, env }) {
+  if (!env.DB || !env.PHOTOS_BUCKET) {
+    return new Response(
+      "Configuration du stockage manquante.",
+      { status: 500 }
+    );
+  }
+
+  const url = new URL(request.url);
+  const id = Number(url.searchParams.get("id"));
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return new Response(
+      "Identifiant de photo invalide.",
+      { status: 400 }
+    );
+  }
+
+  try {
+    const photo = await env.DB.prepare(`
+      SELECT id, cle_r2, type_mime
+      FROM photos_artistes
+      WHERE id = ?
+        AND statut = 'Approuvée'
+      LIMIT 1
+    `).bind(id).first();
+
+    if (!photo || !photo.cle_r2) {
+      return new Response(
+        "Photo introuvable ou non approuvée.",
+        { status: 404 }
+      );
+    }
+
+    const objet = await env.PHOTOS_BUCKET.get(photo.cle_r2);
+
+    if (!objet) {
+      return new Response(
+        "Fichier photo introuvable dans le stockage.",
+        { status: 404 }
+      );
+    }
+
+    const typeMime =
+      objet.httpMetadata?.contentType ||
+      photo.type_mime ||
+      "application/octet-stream";
+
+    return new Response(objet.body, {
+      status: 200,
+      headers: {
+        "Content-Type": typeMime,
+        "Cache-Control": "public, max-age=3600",
+        "X-Content-Type-Options": "nosniff"
+      }
+    });
+
+  } catch (error) {
+    return new Response(
+      "Impossible de récupérer la photo.",
+      { status: 500 }
+    );
+  }
+}
+
+/* =====================================================
+   RECEVOIR LES PHOTOS AVEC UN LIEN PRIVÉ
+   ===================================================== */
+
 export async function onRequestPost({ request, env }) {
   if (!env.DB || !env.PHOTOS_BUCKET) {
     return Response.json(
