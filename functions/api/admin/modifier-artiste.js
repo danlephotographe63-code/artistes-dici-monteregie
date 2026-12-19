@@ -46,6 +46,46 @@ async function verifierSession(request, secret) {
   }
 }
 
+function validerLien(valeur, nomChamp) {
+  if (typeof valeur !== "string") {
+    return {
+      valide: false,
+      erreur: "Le champ " + nomChamp + " doit être du texte."
+    };
+  }
+
+  const lien = valeur.trim();
+
+  if (!lien) {
+    return { valide: true, valeur: "" };
+  }
+
+  if (lien.length > 500) {
+    return {
+      valide: false,
+      erreur: "Le lien " + nomChamp + " est trop long."
+    };
+  }
+
+  try {
+    const url = new URL(lien);
+
+    if (
+      !["http:", "https:"].includes(url.protocol) ||
+      !url.hostname.includes(".")
+    ) {
+      throw new Error("Lien invalide");
+    }
+
+    return { valide: true, valeur: lien };
+  } catch {
+    return {
+      valide: false,
+      erreur: "Veuillez fournir un lien valide pour " + nomChamp + "."
+    };
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.ADMIN_PASSWORD || !env.DB) {
     return Response.json(
@@ -106,6 +146,8 @@ export async function onRequestPost({ request, env }) {
     "municipalite",
     "presentation",
     "site_web",
+    "facebook",
+    "instagram",
     "photo",
     "description_oeuvres",
     "contact_public"
@@ -162,6 +204,52 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
+  // Validation des nouveaux liens lorsqu'ils sont fournis.
+  const liens = {};
+
+  for (const champ of ["site_web", "facebook", "instagram"]) {
+    if (donnees[champ] !== undefined) {
+      const resultat = validerLien(donnees[champ] ?? "", champ);
+
+      if (!resultat.valide) {
+        return Response.json(
+          { erreur: resultat.erreur },
+          { status: 400 }
+        );
+      }
+
+      liens[champ] = resultat.valeur;
+    }
+  }
+
+  // Le consentement est facultatif dans la requête.
+  // S'il est absent, la valeur déjà enregistrée est conservée.
+  let consentementFourni = donnees.liens_publics_autorises !== undefined;
+  let consentement = null;
+
+  if (consentementFourni) {
+    const valeur = donnees.liens_publics_autorises;
+
+    if (
+      valeur === true ||
+      valeur === 1 ||
+      valeur === "1"
+    ) {
+      consentement = 1;
+    } else if (
+      valeur === false ||
+      valeur === 0 ||
+      valeur === "0"
+    ) {
+      consentement = 0;
+    } else {
+      return Response.json(
+        { erreur: "Valeur de consentement invalide." },
+        { status: 400 }
+      );
+    }
+  }
+
   try {
     const resultat = await env.DB.prepare(`
       UPDATE artistes
@@ -171,6 +259,9 @@ export async function onRequestPost({ request, env }) {
         municipalite = ?,
         presentation = ?,
         site_web = ?,
+        facebook = CASE WHEN ? = 1 THEN ? ELSE facebook END,
+        instagram = CASE WHEN ? = 1 THEN ? ELSE instagram END,
+        liens_publics_autorises = CASE WHEN ? = 1 THEN ? ELSE liens_publics_autorises END,
         photo = ?,
         description_oeuvres = ?,
         contact_public = ?
@@ -181,6 +272,12 @@ export async function onRequestPost({ request, env }) {
       donnees.municipalite?.trim() || "",
       donnees.presentation?.trim() || "",
       donnees.site_web?.trim() || "",
+      donnees.facebook !== undefined ? 1 : 0,
+      liens.facebook ?? "",
+      donnees.instagram !== undefined ? 1 : 0,
+      liens.instagram ?? "",
+      consentementFourni ? 1 : 0,
+      consentement,
       donnees.photo?.trim() || null,
       donnees.description_oeuvres?.trim() || "",
       donnees.contact_public ?? "",
