@@ -105,6 +105,7 @@ export async function onRequestPost({ request, env }) {
         site_web,
         facebook,
         instagram,
+        tiktok,
         liens_publics_autorises,
         description_oeuvres,
         contact_public
@@ -149,7 +150,7 @@ export async function onRequestPost({ request, env }) {
 
     if (statut === "Acceptée" && !profil) {
       // Création seulement si aucun profil n'existe.
-      // Les nouveaux liens et le consentement sont transférés.
+      // Les quatre liens et le consentement sont transférés.
       // Le profil reste masqué jusqu'à sa publication manuelle.
       const creation = await env.DB.prepare(`
         INSERT INTO artistes (
@@ -160,6 +161,7 @@ export async function onRequestPost({ request, env }) {
           site_web,
           facebook,
           instagram,
+          tiktok,
           liens_publics_autorises,
           description_oeuvres,
           contact_public,
@@ -174,6 +176,7 @@ export async function onRequestPost({ request, env }) {
           site_web,
           facebook,
           instagram,
+          tiktok,
           liens_publics_autorises,
           description_oeuvres,
           contact_public,
