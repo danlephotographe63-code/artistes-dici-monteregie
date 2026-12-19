@@ -155,7 +155,7 @@ export async function onRequestPost({ request, env }) {
   /*
    * PROFILS PROTÉGÉS ID 1 ET ID 3
    *
-   * Autorisation limitée aux trois liens publics
+   * Autorisation limitée aux quatre liens publics
    * et au consentement explicite.
    *
    * Le nom, les photos, la présentation,
@@ -169,6 +169,7 @@ export async function onRequestPost({ request, env }) {
       "site_web",
       "facebook",
       "instagram",
+      "tiktok",
       "liens_publics_autorises"
     ];
 
@@ -188,7 +189,7 @@ export async function onRequestPost({ request, env }) {
 
     const liens = {};
 
-    for (const champ of ["site_web", "facebook", "instagram"]) {
+    for (const champ of ["site_web", "facebook", "instagram", "tiktok"]) {
       if (donnees[champ] !== undefined) {
         const resultat = validerLien(donnees[champ], champ);
 
@@ -238,6 +239,7 @@ export async function onRequestPost({ request, env }) {
           site_web = CASE WHEN ? = 1 THEN ? ELSE site_web END,
           facebook = CASE WHEN ? = 1 THEN ? ELSE facebook END,
           instagram = CASE WHEN ? = 1 THEN ? ELSE instagram END,
+          tiktok = CASE WHEN ? = 1 THEN ? ELSE tiktok END,
           liens_publics_autorises = CASE WHEN ? = 1 THEN ? ELSE liens_publics_autorises END
         WHERE id = ?
       `).bind(
@@ -247,6 +249,8 @@ export async function onRequestPost({ request, env }) {
         liens.facebook ?? "",
         donnees.instagram !== undefined ? 1 : 0,
         liens.instagram ?? "",
+        donnees.tiktok !== undefined ? 1 : 0,
+        liens.tiktok ?? "",
         consentementFourni ? 1 : 0,
         consentement,
         id
@@ -284,6 +288,7 @@ export async function onRequestPost({ request, env }) {
     "site_web",
     "facebook",
     "instagram",
+    "tiktok",
     "photo",
     "description_oeuvres",
     "contact_public"
@@ -342,7 +347,7 @@ export async function onRequestPost({ request, env }) {
 
   const liens = {};
 
-  for (const champ of ["site_web", "facebook", "instagram"]) {
+  for (const champ of ["site_web", "facebook", "instagram", "tiktok"]) {
     if (donnees[champ] !== undefined) {
       const resultat = validerLien(donnees[champ], champ);
 
@@ -386,6 +391,7 @@ export async function onRequestPost({ request, env }) {
         site_web = CASE WHEN ? = 1 THEN ? ELSE site_web END,
         facebook = CASE WHEN ? = 1 THEN ? ELSE facebook END,
         instagram = CASE WHEN ? = 1 THEN ? ELSE instagram END,
+        tiktok = CASE WHEN ? = 1 THEN ? ELSE tiktok END,
         liens_publics_autorises = CASE WHEN ? = 1 THEN ? ELSE liens_publics_autorises END,
         photo = ?,
         description_oeuvres = ?,
@@ -402,6 +408,8 @@ export async function onRequestPost({ request, env }) {
       liens.facebook ?? "",
       donnees.instagram !== undefined ? 1 : 0,
       liens.instagram ?? "",
+      donnees.tiktok !== undefined ? 1 : 0,
+      liens.tiktok ?? "",
       consentementFourni ? 1 : 0,
       consentement,
       donnees.photo?.trim() || null,
