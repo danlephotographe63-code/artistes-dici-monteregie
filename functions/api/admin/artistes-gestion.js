@@ -63,6 +63,7 @@ export async function onRequestGet({ request, env }) {
         site_web,
         facebook,
         instagram,
+        tiktok,
         liens_publics_autorises,
         photo,
         description_oeuvres,
