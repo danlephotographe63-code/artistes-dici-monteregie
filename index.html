@@ -329,6 +329,7 @@
       width: 100%;
       height: 250px;
       object-fit: cover;
+      object-position: center;
       background: #111;
       border-bottom: 1px solid #554522;
     }
@@ -718,15 +719,19 @@
   <!-- ARTISTES EN VEDETTE -->
   <section class="section" id="artistes-vedette">
     <div class="section-interieure">
+
       <h2>Artistes en vedette</h2>
       <div class="ligne-or"></div>
+
       <p class="intro">
         Découvrez quelques artistes de notre communauté et laissez-vous inspirer
         par leurs créations et leurs talents.
       </p>
+
       <div class="vedettes-grille" id="grille-artistes-vedette" aria-live="polite">
         <p class="vedettes-message">Chargement des artistes...</p>
       </div>
+
     </div>
   </section>
 
@@ -818,7 +823,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   if (!grille) return;
 
   try {
-    // Cette API publique retourne uniquement les profils au statut « Publie ».
+    // Cette API publique retourne uniquement les profils publiés.
     const reponse = await fetch("/api/artistes");
 
     if (!reponse.ok) {
@@ -845,18 +850,25 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (selection.length === 0) {
       const message = document.createElement("p");
       message.className = "vedettes-message";
-      message.textContent = "Les artistes en vedette seront affichés ici dès que des profils seront publiés.";
+      message.textContent =
+        "Les artistes en vedette seront affichés ici dès que des profils seront publiés.";
       grille.appendChild(message);
       return;
     }
 
-    /*
-      Pour chaque artiste sélectionné, récupérer sa fiche publique.
-      L'API /api/artiste retourne uniquement les photos approuvées.
-      On utilise la première photo approuvée comme photo de vedette.
-    */
+    // Récupérer les photos approuvées de chaque profil sélectionné.
     const selectionsAvecPhotos = await Promise.all(
       selection.map(async function (artiste) {
+
+        // PORTRAIT PERSONNEL DE DANIEL POUR LE PROFIL ID 3.
+        // Ce fichier est à la racine du dépôt GitHub.
+        if (Number(artiste.id) === 3) {
+          return {
+            ...artiste,
+            photoVedette: "portrait-daniel.webp"
+          };
+        }
+
         try {
           const reponseProfil = await fetch(
             "/api/artiste?id=" + encodeURIComponent(artiste.id)
@@ -900,7 +912,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       })
     );
 
-    // Construire les trois cartes de vedettes.
+    // Construire les cartes des trois artistes en vedette.
     selectionsAvecPhotos.forEach(function (artiste) {
       const carte = document.createElement("article");
       carte.className = "vedette-carte";
@@ -912,6 +924,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         image.alt = "Photo de " + artiste.nom;
         image.loading = "lazy";
         image.decoding = "async";
+
+        // Si une image ne se charge pas, afficher l'étoile de remplacement.
+        image.onerror = function () {
+          const remplacement = document.createElement("div");
+          remplacement.className = "vedette-sans-photo";
+          remplacement.setAttribute("aria-hidden", "true");
+          remplacement.textContent = "✦";
+          image.replaceWith(remplacement);
+        };
+
         carte.appendChild(image);
 
       } else {
