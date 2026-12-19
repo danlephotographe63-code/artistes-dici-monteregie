@@ -153,6 +153,50 @@
       accent-color: #c9a44c;
     }
 
+    .autorisation span {
+      flex: 1;
+    }
+
+    .section-liens {
+      margin-top: 25px;
+      padding: 18px;
+      border: 1px solid #66552e;
+      border-radius: 7px;
+      background: #151515;
+    }
+
+    .section-liens h2 {
+      font-size: 19px;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .section-liens > p {
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .consentement-liens {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 20px;
+      color: #d0ccc2;
+      font-size: 14px;
+    }
+
+    .consentement-liens input {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      margin-top: 4px;
+      accent-color: #c9a44c;
+    }
+
+    .consentement-liens span {
+      flex: 1;
+    }
+
     .politique {
       text-align: center;
       margin-top: 15px;
@@ -254,12 +298,12 @@
       Discipline *
       <select name="discipline" required>
         <option value="">Choisir une discipline</option>
-               <option value="photographie">Photographie</option>
-<option value="peinture">Peinture et dessin</option>
-<option value="numerique">Arts numériques</option>
-<option value="evenements">Événements et spectacles</option>
-<option value="sport">Activités sportives</option>
-<option value="sculpture">Sculpture et artisanat</option>
+        <option value="photographie">Photographie</option>
+        <option value="peinture">Peinture et dessin</option>
+        <option value="numerique">Arts numériques</option>
+        <option value="evenements">Événements et spectacles</option>
+        <option value="sport">Activités sportives</option>
+        <option value="sculpture">Sculpture et artisanat</option>
       </select>
     </label>
 
@@ -277,13 +321,59 @@
       ></textarea>
     </label>
 
-    <label>
-      Site Web ou réseaux sociaux
-      <input
-        name="site_web"
-        placeholder="https://..."
-      >
-    </label>
+    <div class="section-liens">
+
+      <h2>Vos liens et réseaux sociaux</h2>
+
+      <p>
+        Vous pouvez fournir les liens vers votre site Web,
+        votre page Facebook et votre compte Instagram.
+        Ces trois champs sont facultatifs.
+      </p>
+
+      <label>
+        Site Web
+        <input
+          type="url"
+          name="site_web"
+          placeholder="https://www.votresite.ca"
+        >
+      </label>
+
+      <label>
+        Facebook
+        <input
+          type="url"
+          name="facebook"
+          placeholder="https://www.facebook.com/votrepage"
+        >
+      </label>
+
+      <label>
+        Instagram
+        <input
+          type="url"
+          name="instagram"
+          placeholder="https://www.instagram.com/votrecompte"
+        >
+      </label>
+
+      <label class="consentement-liens">
+        <input
+          type="checkbox"
+          id="liens_publics_autorises"
+          name="liens_publics_autorises"
+          value="1"
+        >
+
+        <span>
+          J'autorise Artistes d'ici – Montérégie à afficher
+          publiquement les liens que j'ai fournis sur ma fiche
+          d'artiste. Je comprends que cette autorisation est facultative.
+        </span>
+      </label>
+
+    </div>
 
     <label>
       Description des œuvres
