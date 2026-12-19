@@ -33,91 +33,113 @@
       text-decoration: none;
       font-size: 21px;
       font-weight: bold;
+      letter-spacing: 1px;
     }
 
     .hero {
       text-align: center;
-      padding: 65px 20px;
-      background: linear-gradient(180deg, #1b1b1b, #101010);
+      padding: 85px 20px 75px;
+      background:
+        radial-gradient(ellipse at center, #292317 0%, #171717 48%, #101010 100%);
+      border-bottom: 1px solid #725b2d;
     }
 
     .hero h1 {
       color: #e5cc83;
-      font-size: 38px;
-      margin-bottom: 10px;
+      font-size: clamp(32px, 5vw, 52px);
+      margin-bottom: 12px;
+      letter-spacing: 1px;
     }
 
     .hero p {
-      color: #c9a44c;
-      font-size: 17px;
+      color: #d2b66b;
+      font-size: 18px;
+      letter-spacing: 1px;
     }
 
     main {
-      max-width: 1050px;
+      max-width: 1550px;
       margin: auto;
-      padding: 45px 22px;
+      padding: 55px 35px;
     }
 
     section {
-      margin-bottom: 50px;
+      margin-bottom: 65px;
     }
 
     h2 {
       color: #e5cc83;
-      font-size: 25px;
-      margin-bottom: 18px;
+      font-size: 29px;
+      margin-bottom: 25px;
       text-align: center;
     }
 
     .presentation,
     .description,
     .coordonnees {
-      background: #191919;
+      background: linear-gradient(145deg, #1d1d1d, #151515);
       border: 1px solid #725b2d;
-      border-radius: 9px;
-      padding: 30px;
+      border-radius: 12px;
+      padding: 38px;
       text-align: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
     }
 
     .presentation p,
     .description p {
       color: #d0ccc2;
-      max-width: 750px;
+      max-width: 850px;
       margin: auto;
       white-space: pre-line;
+      font-size: 16px;
     }
+
+    /* GALERIE PRINCIPALE */
 
     .galerie {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      width: 100%;
     }
 
     .photo {
+      position: relative;
       background: #191919;
-      border: 1px solid #725b2d;
-      border-radius: 8px;
+      border: 1px solid #806831;
+      border-radius: 10px;
       overflow: hidden;
       text-align: center;
+      box-shadow: 0 7px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s ease, border-color 0.3s ease,
+                  box-shadow 0.3s ease;
+    }
+
+    .photo:hover {
+      transform: translateY(-5px);
+      border-color: #e5cc83;
+      box-shadow: 0 12px 30px rgba(201, 164, 76, 0.15);
     }
 
     .photo img {
       display: block;
       width: 100%;
-      height: 260px;
+      height: 290px;
       object-fit: cover;
       cursor: zoom-in;
-      transition: transform 0.3s;
+      transition: transform 0.45s ease;
     }
 
-    .photo img:hover {
-      transform: scale(1.04);
+    .photo:hover img {
+      transform: scale(1.045);
     }
 
     .photo figcaption {
       color: #e5cc83;
-      padding: 10px;
+      padding: 13px 10px;
       font-size: 14px;
+      background: #171717;
+      border-top: 1px solid rgba(154, 122, 53, 0.35);
     }
 
     .coordonnees p {
@@ -130,23 +152,30 @@
       text-decoration: none;
     }
 
+    .coordonnees a:hover,
+    footer a:hover {
+      color: #ffffff;
+    }
+
     .retour {
       text-align: center;
-      margin: 40px 0;
+      margin: 55px 0 20px;
     }
 
     .bouton {
       display: inline-block;
-      background: #c9a44c;
+      background: linear-gradient(135deg, #c9a44c, #e5cc83);
       color: #101010;
-      padding: 12px 25px;
-      border-radius: 5px;
+      padding: 14px 28px;
+      border-radius: 6px;
       text-decoration: none;
       font-weight: bold;
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
     .bouton:hover {
-      background: #e5cc83;
+      background: #f0d995;
+      transform: translateY(-2px);
     }
 
     #message {
@@ -155,12 +184,14 @@
       padding: 25px;
     }
 
+    /* AGRANDISSEMENT DES PHOTOS */
+
     .agrandissement {
       display: none;
       position: fixed;
       z-index: 1000;
       inset: 0;
-      background: rgba(0, 0, 0, 0.94);
+      background: rgba(0, 0, 0, 0.96);
       align-items: center;
       justify-content: center;
       padding: 25px;
@@ -177,6 +208,7 @@
       object-fit: contain;
       border: 2px solid #c9a44c;
       border-radius: 6px;
+      box-shadow: 0 0 35px rgba(201, 164, 76, 0.2);
     }
 
     .fermer {
@@ -184,7 +216,7 @@
       top: 15px;
       right: 25px;
       color: #e5cc83;
-      font-size: 38px;
+      font-size: 42px;
       cursor: pointer;
       background: none;
       border: none;
@@ -194,7 +226,7 @@
       background: #080808;
       border-top: 1px solid #9a7a35;
       text-align: center;
-      padding: 30px 20px;
+      padding: 35px 20px;
       color: #aaa69c;
       font-size: 14px;
     }
@@ -204,23 +236,92 @@
       text-decoration: none;
     }
 
-    @media (max-width: 600px) {
+    /* ÉCRANS MOYENS */
+
+    @media (max-width: 1150px) {
+      main {
+        padding: 45px 25px;
+      }
+
+      .galerie {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .photo img {
+        height: 260px;
+      }
+    }
+
+    /* TABLETTES */
+
+    @media (max-width: 800px) {
+      .galerie {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+      }
+
+      .photo img {
+        height: 240px;
+      }
+
+      .hero {
+        padding: 65px 18px;
+      }
+    }
+
+    /* CELLULAIRES */
+
+    @media (max-width: 520px) {
       .hero h1 {
         font-size: 30px;
       }
 
+      .hero p {
+        font-size: 15px;
+      }
+
       main {
-        padding: 35px 15px;
+        padding: 35px 13px;
+      }
+
+      h2 {
+        font-size: 23px;
       }
 
       .presentation,
       .description,
       .coordonnees {
-        padding: 22px 16px;
+        padding: 24px 17px;
       }
 
       .galerie {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .photo img {
+        height: 185px;
+      }
+
+      .photo figcaption {
+        font-size: 12px;
+        padding: 9px 5px;
+      }
+
+      .fermer {
+        right: 15px;
+        top: 10px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .galerie {
         grid-template-columns: 1fr;
+      }
+
+      .photo img {
+        height: 230px;
       }
     }
   </style>
