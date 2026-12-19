@@ -21,7 +21,7 @@ export async function onRequestGet({ request, env }) {
     const artiste = await env.DB.prepare(`
       SELECT id, nom, discipline, municipalite,
              presentation, site_web, facebook, instagram,
-             liens_publics_autorises, photo,
+             tiktok, liens_publics_autorises, photo,
              description_oeuvres, contact_public,
              candidature_id
       FROM artistes
@@ -35,11 +35,12 @@ export async function onRequestGet({ request, env }) {
       );
     }
 
-    // Les liens sont visibles uniquement avec le consentement explicite.
+    // Les quatre liens sont visibles uniquement avec le consentement explicite.
     if (Number(artiste.liens_publics_autorises) !== 1) {
       artiste.site_web = null;
       artiste.facebook = null;
       artiste.instagram = null;
+      artiste.tiktok = null;
     }
 
     // Le statut de consentement n'a pas besoin d'être transmis publiquement.
