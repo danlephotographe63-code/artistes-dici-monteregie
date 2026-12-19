@@ -784,25 +784,27 @@ function afficherEdition(artiste, bloc) {
   formulaire.style.display = "block";
 
   const champs = [
-    ["nom", "Nom", artiste.nom],
-    ["discipline", "Discipline", artiste.discipline],
-    ["municipalite", "Municipalité", artiste.municipalite],
-    ["presentation", "Présentation", artiste.presentation],
-    ["site_web", "Site Web", artiste.site_web],
-    ["photo", "Adresse de la photo", artiste.photo],
-    ["description_oeuvres", "Description des œuvres", artiste.description_oeuvres],
-    ["contact_public", "Contact public", artiste.contact_public]
+    ["nom", "Nom", artiste.nom, "text"],
+    ["discipline", "Discipline", artiste.discipline, "select"],
+    ["municipalite", "Municipalité", artiste.municipalite, "text"],
+    ["presentation", "Présentation", artiste.presentation, "textarea"],
+    ["site_web", "Site Web", artiste.site_web, "url"],
+    ["facebook", "Lien Facebook", artiste.facebook, "url"],
+    ["instagram", "Lien Instagram", artiste.instagram, "url"],
+    ["photo", "Adresse de la photo", artiste.photo, "text"],
+    ["description_oeuvres", "Description des œuvres", artiste.description_oeuvres, "textarea"],
+    ["contact_public", "Contact public", artiste.contact_public, "select"]
   ];
 
   const controles = {};
 
-  champs.forEach(([cle, etiquette, valeur]) => {
+  champs.forEach(([cle, etiquette, valeur, type]) => {
     const label = document.createElement("label");
     label.textContent = etiquette;
 
     let champ;
 
-    if (cle === "discipline") {
+    if (type === "select" && cle === "discipline") {
       champ = document.createElement("select");
 
       [
@@ -819,12 +821,10 @@ function afficherEdition(artiste, bloc) {
         champ.appendChild(option);
       });
 
-    } else if (
-      ["presentation", "description_oeuvres"].includes(cle)
-    ) {
+    } else if (type === "textarea") {
       champ = document.createElement("textarea");
 
-    } else if (cle === "contact_public") {
+    } else if (type === "select" && cle === "contact_public") {
       champ = document.createElement("select");
 
       [
@@ -843,7 +843,7 @@ function afficherEdition(artiste, bloc) {
 
     } else {
       champ = document.createElement("input");
-      champ.type = "text";
+      champ.type = type;
     }
 
     champ.value = valeur || "";
@@ -854,12 +854,44 @@ function afficherEdition(artiste, bloc) {
     formulaire.appendChild(label);
   });
 
+  // Consentement explicite pour afficher publiquement les liens.
+  const consentementLabel = document.createElement("label");
+  consentementLabel.style.display = "block";
+  consentementLabel.style.marginTop = "18px";
+
+  const consentement = document.createElement("input");
+  consentement.type = "checkbox";
+  consentement.checked = Number(artiste.liens_publics_autorises) === 1;
+  consentement.style.width = "auto";
+  consentement.style.marginRight = "10px";
+
+  controles.liens_publics_autorises = consentement;
+
+  consentementLabel.appendChild(consentement);
+  consentementLabel.appendChild(
+    document.createTextNode(
+      "J'autorise l'affichage public des liens Site Web, Facebook et Instagram."
+    )
+  );
+
+  formulaire.appendChild(consentementLabel);
+
+  const note = document.createElement("p");
+  note.className = "protege";
+  note.textContent =
+    "Si cette case n'est pas cochée, les liens ne doivent pas être affichés publiquement.";
+  formulaire.appendChild(note);
+
   formulaire.appendChild(
     creerBouton("Enregistrer les modifications", async () => {
       const donnees = { id: artiste.id };
 
       Object.keys(controles).forEach(cle => {
-        donnees[cle] = controles[cle].value;
+        if (cle === "liens_publics_autorises") {
+          donnees[cle] = controles[cle].checked;
+        } else {
+          donnees[cle] = controles[cle].value;
+        }
       });
 
       if (!confirm("Enregistrer les modifications de ce profil ?")) {
