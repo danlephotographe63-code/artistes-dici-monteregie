@@ -699,6 +699,7 @@ function afficherEdition(artiste, bloc) {
     ["site_web", "Site Web", artiste.site_web, "url"],
     ["facebook", "Lien Facebook", artiste.facebook, "url"],
     ["instagram", "Lien Instagram", artiste.instagram, "url"],
+    ["tiktok", "Lien TikTok", artiste.tiktok, "url"],
     ["photo", "Adresse de la photo", artiste.photo, "text"],
     ["description_oeuvres", "Description des œuvres", artiste.description_oeuvres, "textarea"],
     ["contact_public", "Contact public", artiste.contact_public, "select"]
@@ -767,7 +768,7 @@ function afficherEdition(artiste, bloc) {
   consentementLabel.appendChild(consentement);
   consentementLabel.appendChild(
     document.createTextNode(
-      "J'autorise l'affichage public des liens Site Web, Facebook et Instagram."
+      "J'autorise l'affichage public des liens Site Web, Facebook, Instagram et TikTok."
     )
   );
 
@@ -836,7 +837,8 @@ function afficherEditionLiensProteges(artiste, bloc) {
   const champs = [
     ["site_web", "Site Web", artiste.site_web],
     ["facebook", "Lien Facebook", artiste.facebook],
-    ["instagram", "Lien Instagram", artiste.instagram]
+    ["instagram", "Lien Instagram", artiste.instagram],
+    ["tiktok", "Lien TikTok", artiste.tiktok]
   ];
 
   champs.forEach(([cle, etiquette, valeur]) => {
@@ -869,7 +871,7 @@ function afficherEditionLiensProteges(artiste, bloc) {
   consentementLabel.appendChild(consentement);
   consentementLabel.appendChild(
     document.createTextNode(
-      "J'autorise l'affichage public de mes liens Site Web, Facebook et Instagram."
+      "J'autorise l'affichage public de mes liens Site Web, Facebook, Instagram et TikTok."
     )
   );
 
@@ -888,6 +890,7 @@ function afficherEditionLiensProteges(artiste, bloc) {
       donnees.site_web = controles.site_web.value;
       donnees.facebook = controles.facebook.value;
       donnees.instagram = controles.instagram.value;
+      donnees.tiktok = controles.tiktok.value;
       donnees.liens_publics_autorises =
         controles.liens_publics_autorises.checked;
 
