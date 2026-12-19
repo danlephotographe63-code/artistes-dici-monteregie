@@ -579,6 +579,17 @@ async function chargerArtistes() {
             () => afficherEditionLiensProteges(artiste, bloc)
           )
         );
+
+        // Le profil masqué ID 1 peut être supprimé, mais reste protégé des autres modifications.
+        if (Number(artiste.id) === 1) {
+          actions.appendChild(
+            creerBouton(
+              "Supprimer le profil",
+              () => supprimerArtiste(artiste.id),
+              "rouge"
+            )
+          );
+        }
       } else {
         actions.appendChild(
           creerBouton("Modifier", () => afficherEdition(artiste, bloc))
@@ -984,7 +995,7 @@ async function supprimerArtiste(id) {
       chargerCandidatures()
     ]);
   } catch {
-    alert("Erreur de communication.");
+    alert("Erreur de communication avec le serveur.");
   }
 }
 
@@ -1011,7 +1022,7 @@ async function supprimerCandidature(id) {
     alert("Candidature supprimée.");
     await chargerCandidatures();
   } catch {
-    alert("Erreur de communication.");
+    alert("Erreur de communication avec le serveur.");
   }
 }
 
