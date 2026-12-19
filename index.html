@@ -715,7 +715,7 @@
     </div>
   </section>
 
-  <!-- ARTISTES EN VEDETTE : TROIS PROFILS PUBLIÉS CHOISIS AUTOMATIQUEMENT -->
+  <!-- ARTISTES EN VEDETTE -->
   <section class="section" id="artistes-vedette">
     <div class="section-interieure">
       <h2>Artistes en vedette</h2>
@@ -820,11 +820,13 @@ document.addEventListener("DOMContentLoaded", async function () {
   try {
     // Cette API publique retourne uniquement les profils au statut « Publie ».
     const reponse = await fetch("/api/artistes");
+
     if (!reponse.ok) {
       throw new Error("Impossible de charger les artistes.");
     }
 
     const artistes = await reponse.json();
+
     const admissibles = Array.isArray(artistes)
       ? artistes.filter(function (artiste) {
           return artiste && artiste.id != null && artiste.nom;
@@ -848,18 +850,70 @@ document.addEventListener("DOMContentLoaded", async function () {
       return;
     }
 
-    selection.forEach(function (artiste) {
+    /*
+      Pour chaque artiste sélectionné, récupérer sa fiche publique.
+      L'API /api/artiste retourne uniquement les photos approuvées.
+      On utilise la première photo approuvée comme photo de vedette.
+    */
+    const selectionsAvecPhotos = await Promise.all(
+      selection.map(async function (artiste) {
+        try {
+          const reponseProfil = await fetch(
+            "/api/artiste?id=" + encodeURIComponent(artiste.id)
+          );
+
+          if (!reponseProfil.ok) {
+            return {
+              ...artiste,
+              photoVedette: artiste.photo || null
+            };
+          }
+
+          const profil = await reponseProfil.json();
+
+          const premierePhoto = Array.isArray(profil.photos)
+            ? profil.photos.find(function (photo) {
+                return photo && photo.url;
+              })
+            : null;
+
+          return {
+            ...artiste,
+            photoVedette:
+              (premierePhoto && premierePhoto.url) ||
+              artiste.photo ||
+              null
+          };
+
+        } catch (erreur) {
+          console.error(
+            "Impossible de charger les photos de l'artiste :",
+            artiste.id,
+            erreur
+          );
+
+          return {
+            ...artiste,
+            photoVedette: artiste.photo || null
+          };
+        }
+      })
+    );
+
+    // Construire les trois cartes de vedettes.
+    selectionsAvecPhotos.forEach(function (artiste) {
       const carte = document.createElement("article");
       carte.className = "vedette-carte";
 
-      if (artiste.photo) {
+      if (artiste.photoVedette) {
         const image = document.createElement("img");
         image.className = "vedette-photo";
-        image.src = artiste.photo;
+        image.src = artiste.photoVedette;
         image.alt = "Photo de " + artiste.nom;
         image.loading = "lazy";
         image.decoding = "async";
         carte.appendChild(image);
+
       } else {
         const sansPhoto = document.createElement("div");
         sansPhoto.className = "vedette-sans-photo";
@@ -876,26 +930,38 @@ document.addEventListener("DOMContentLoaded", async function () {
       contenu.appendChild(nom);
 
       const details = document.createElement("p");
-      details.textContent = [artiste.discipline, artiste.municipalite]
-        .filter(Boolean)
-        .join(" · ");
+      details.textContent = [
+        artiste.discipline,
+        artiste.municipalite
+      ].filter(Boolean).join(" · ");
+
       contenu.appendChild(details);
 
       const lien = document.createElement("a");
       lien.className = "bouton";
-      lien.href = "modele-artiste.html?id=" + encodeURIComponent(artiste.id);
+      lien.href =
+        "modele-artiste.html?id=" + encodeURIComponent(artiste.id);
       lien.textContent = "Découvrir son univers";
+
       contenu.appendChild(lien);
 
       carte.appendChild(contenu);
       grille.appendChild(carte);
     });
+
   } catch (erreur) {
-    console.error("Erreur lors du chargement des artistes en vedette :", erreur);
+    console.error(
+      "Erreur lors du chargement des artistes en vedette :",
+      erreur
+    );
+
     grille.replaceChildren();
+
     const message = document.createElement("p");
     message.className = "vedettes-message";
-    message.textContent = "Les artistes en vedette ne peuvent pas être chargés pour le moment.";
+    message.textContent =
+      "Les artistes en vedette ne peuvent pas être chargés pour le moment.";
+
     grille.appendChild(message);
   }
 });
