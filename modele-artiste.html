@@ -168,7 +168,6 @@
     .coordonnees a {
       color: #e5cc83;
       text-decoration: none;
-      overflow-wrap: anywhere;
     }
 
     .coordonnees a:hover,
@@ -380,9 +379,6 @@
         <h2>Découvrir et contacter l'artiste</h2>
         <p id="municipalite-contact"></p>
         <p id="site-web"></p>
-        <p id="facebook"></p>
-        <p id="instagram"></p>
-        <p id="tiktok"></p>
       </section>
 
     </div>
@@ -503,13 +499,27 @@
         let premierePhoto = artiste.photo || "";
 
         if (Number(artiste.id) === 3) {
+
+          // Conserver toutes les photos originales de Daniel.
+          photosDaniel.forEach(function (photo) {
+            ajouterPhoto(photo.fichier, photo.titre);
+          });
+
           if (!premierePhoto) {
             premierePhoto = photosDaniel[0].fichier;
           }
 
-          photosDaniel.forEach(function (photo) {
-            ajouterPhoto(photo.fichier, photo.titre);
-          });
+          // Ajouter aussi toutes les nouvelles photos approuvées.
+          if (Array.isArray(artiste.photos)) {
+            artiste.photos.forEach(function (photo) {
+              if (photo && photo.id && photo.url) {
+                ajouterPhoto(
+                  photo.url,
+                  photo.nom_fichier || "Nouvelle photo de Daniel"
+                );
+              }
+            });
+          }
 
         } else {
           let nombrePhotos = 0;
@@ -563,97 +573,44 @@
           ).hidden = false;
         }
 
-        // Ajouter un lien uniquement s'il est valide.
-        function ajouterLien(elementId, adresse, texte) {
-          if (!adresse || typeof adresse !== "string") {
-            return false;
-          }
+        // Site Web autorisé par l'artiste.
+        if (
+          artiste.contact_public === "Site Web" &&
+          artiste.site_web
+        ) {
+          let adresse = artiste.site_web.trim();
 
-          let adresseNettoyee = adresse.trim();
-
-          if (!adresseNettoyee) {
-            return false;
-          }
-
-          if (!/^https?:\/\//i.test(adresseNettoyee)) {
-            adresseNettoyee = "https://" + adresseNettoyee;
+          if (!/^https?:\/\//i.test(adresse)) {
+            adresse = "https://" + adresse;
           }
 
           try {
-            const url = new URL(adresseNettoyee);
+            const url = new URL(adresse);
 
             if (
-              url.protocol !== "https:" &&
-              url.protocol !== "http:"
+              url.protocol === "https:" ||
+              url.protocol === "http:"
             ) {
-              return false;
+              const lien = document.createElement("a");
+              lien.href = url.href;
+              lien.textContent = "Visiter le site Web de l'artiste";
+              lien.target = "_blank";
+              lien.rel = "noopener noreferrer";
+
+              document.getElementById("site-web").appendChild(lien);
+
+              document.getElementById("section-contact").hidden =
+                false;
             }
-
-            const paragraphe = document.getElementById(elementId);
-            const lien = document.createElement("a");
-
-            lien.href = url.href;
-            lien.textContent = texte;
-            lien.target = "_blank";
-            lien.rel = "noopener noreferrer";
-
-            paragraphe.appendChild(lien);
-
-            return true;
-
           } catch (erreur) {
-            console.warn("Adresse invalide :", elementId);
-            return false;
+            console.warn("Adresse Web invalide.");
           }
         }
 
-        // Les quatre liens sont affichés uniquement si
-        // l'artiste a donné son consentement explicite.
-        ajouterLien(
-          "site-web",
-          artiste.site_web,
-          "Visiter le site Web de l'artiste"
-        );
-
-        ajouterLien(
-          "facebook",
-          artiste.facebook,
-          "Voir la page Facebook de l'artiste"
-        );
-
-        ajouterLien(
-          "instagram",
-          artiste.instagram,
-          "Voir le compte Instagram de l'artiste"
-        );
-
-        ajouterLien(
-          "tiktok",
-          artiste.tiktok,
-          "Voir le compte TikTok de l'artiste"
-        );
-
-        // Afficher la section seulement si elle contient
-        // une municipalité ou au moins un lien.
-        const sectionContact =
-          document.getElementById("section-contact");
-
-        const municipaliteContact =
-          document.getElementById("municipalite-contact");
-
-        const liensContact = [
-          document.getElementById("site-web"),
-          document.getElementById("facebook"),
-          document.getElementById("instagram"),
-          document.getElementById("tiktok")
-        ];
-
-        const auMoinsUnLien = liensContact.some(function (element) {
-          return element.children.length > 0;
-        });
-
-        sectionContact.hidden =
-          !municipaliteContact.textContent.trim() && !auMoinsUnLien;
+        if (artiste.municipalite) {
+          document.getElementById("section-contact").hidden =
+            false;
+        }
 
         document.title =
           (artiste.nom || "Profil d'artiste") +
