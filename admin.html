@@ -317,3 +317,202 @@ async function chargerCandidatures() {
           creerBouton("Remettre en attente", () => modifierStatut(item.id, "En attente"))
         );
       }
+      if (
+        !profilProtege &&
+        item.statut === "Acceptée" &&
+        item.artiste_id &&
+        item.statut_profil === "Masqué"
+      ) {
+        actions.appendChild(
+          creerBouton(
+            "Publier cet artiste",
+            () => publierArtiste(item.id),
+            "vert"
+          )
+        );
+      }
+
+      if (!profilProtege && item.statut === "Refusée" && !item.artiste_id) {
+        actions.appendChild(
+          creerBouton(
+            "Supprimer la candidature",
+            () => supprimerCandidature(item.id),
+            "rouge"
+          )
+        );
+      }
+
+      if (profilProtege) {
+        const note = document.createElement("p");
+        note.className = "protege";
+        note.textContent =
+          "Candidature liée à un profil protégé : aucune action disponible.";
+        bloc.appendChild(note);
+      } else if (publie) {
+        const note = document.createElement("p");
+        note.className = "protege";
+        note.textContent =
+          "Profil publié : les changements de candidature sont désactivés.";
+        bloc.appendChild(note);
+      }
+
+      bloc.appendChild(actions);
+      liste.appendChild(bloc);
+    });
+  } catch {
+    liste.textContent = "Erreur de chargement des candidatures.";
+  }
+}
+
+
+/* GESTION DES PHOTOS REÇUES */
+
+async function chargerPhotos() {
+  const liste = document.getElementById("listePhotos");
+  liste.textContent = "Chargement des photos...";
+
+  try {
+    const response = await fetch("/api/admin/photos");
+
+    if (!response.ok) {
+      liste.textContent = "Impossible de charger les photos reçues.";
+      return;
+    }
+
+    const photos = await response.json();
+    liste.replaceChildren();
+
+    if (!photos.length) {
+      liste.textContent = "Aucune photo reçue pour le moment.";
+      return;
+    }
+
+    photos.forEach(photo => {
+      const bloc = document.createElement("div");
+      bloc.className = "photo-carte";
+
+      const titre = document.createElement("h3");
+      titre.textContent = photo.nom_artiste || "Artiste sans nom";
+
+      const nomFichier = document.createElement("p");
+      nomFichier.textContent = "Fichier : " + (photo.nom_fichier || "");
+
+      const date = document.createElement("p");
+      date.textContent = "Reçue le : " + (photo.date_reception || "");
+
+      const statut = document.createElement("p");
+      statut.className = "photo-statut";
+      statut.textContent = "Statut : " + (photo.statut || "En attente");
+
+      const image = document.createElement("img");
+      image.alt = "Photo envoyée par " + (photo.nom_artiste || "un artiste");
+      image.loading = "lazy";
+      image.src = "/api/admin/photo?id=" + encodeURIComponent(photo.id);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      image.onerror = () => {
+        image.alt = "Impossible de charger cette photo.";
+        image.style.display = "none";
+
+        const erreur = document.createElement("p");
+        erreur.textContent = "L'image ne peut pas être affichée.";
+        bloc.insertBefore(erreur, actions);
+      };
+
+      if (photo.statut !== "Approuvée" && photo.statut !== "Refusée") {
+        actions.append(
+          creerBouton(
+            "Approuver",
+            () => modererPhoto(photo.id, "Approuvée"),
+            "vert"
+          ),
+          creerBouton(
+            "Refuser",
+            () => modererPhoto(photo.id, "Refusée"),
+            "rouge"
+          )
+        );
+      } else {
+        const note = document.createElement("p");
+        note.className = "protege";
+        note.textContent = "Cette photo a déjà été traitée.";
+        bloc.appendChild(note);
+      }
+
+      actions.appendChild(
+        creerBouton(
+          "Supprimer cette photo",
+          () => supprimerPhoto(photo.id, photo.nom_fichier),
+          "rouge"
+        )
+      );
+
+      bloc.append(titre, nomFichier, date, statut, image, actions);
+      liste.appendChild(bloc);
+    });
+  } catch {
+    liste.textContent = "Erreur de chargement des photos.";
+  }
+}
+
+
+/* SUPPRESSION INDIVIDUELLE D'UNE PHOTO */
+
+async function supprimerPhoto(id, nomFichier) {
+  if (!confirm(
+    "ATTENTION : voulez-vous vraiment supprimer définitivement cette photo ?\n\n" +
+    "Fichier : " + (nomFichier || "Photo sans nom") +
+    "\n\nCette action est irréversible."
+  )) return;
+
+  try {
+    const response = await fetch("/api/admin/supprimer-photo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Impossible de supprimer cette photo.");
+      return;
+    }
+
+    alert("La photo a été supprimée définitivement.");
+    await chargerPhotos();
+  } catch {
+    alert("Erreur de communication avec le serveur.");
+  }
+}
+
+
+/* APPROBATION OU REFUS D'UNE PHOTO */
+
+async function modererPhoto(id, statut) {
+  const action = statut === "Approuvée" ? "approuver" : "refuser";
+
+  if (!confirm("Voulez-vous vraiment " + action + " cette photo ?")) return;
+
+  try {
+    const response = await fetch("/api/admin/moderer-photo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, statut })
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok) {
+      alert(resultat.erreur || "Impossible de modifier le statut de la photo.");
+      return;
+    }
+
+    alert("Décision enregistrée : " + statut + ".");
+    await chargerPhotos();
+  } catch {
+    alert("Erreur de communication avec le serveur.");
+  }
+}
