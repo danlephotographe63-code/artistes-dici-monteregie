@@ -316,10 +316,14 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
+  // LES SIX DISCIPLINES AUTORISÉES
   const disciplines = [
     "photographie",
     "peinture",
-    "numerique"
+    "numerique",
+    "evenements",
+    "sport",
+    "sculpture"
   ];
 
   if (!disciplines.includes(donnees.discipline)) {
@@ -329,12 +333,14 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
+  // TYPES DE CONTACT AUTORISÉS
   const contacts = [
     "",
     "Courriel",
     "Site Web",
     "Facebook",
     "Instagram",
+    "TikTok",
     "Aucun"
   ];
 
