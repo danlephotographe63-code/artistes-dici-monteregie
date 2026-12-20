@@ -111,6 +111,7 @@ export async function onRequestGet({ request, env }) {
       );
     }
 
+    // Inclut les anciennes photos liées uniquement à la candidature.
     const resultat = await env.DB.prepare(`
       SELECT
         id,
@@ -120,15 +121,22 @@ export async function onRequestGet({ request, env }) {
         date_approbation
       FROM photos_artistes
       WHERE artiste_id = ?
+         OR candidature_id = ?
       ORDER BY id DESC
-    `).bind(artiste.id).all();
+    `).bind(
+      artiste.id,
+      artiste.candidature_id
+    ).all();
 
     const compteur = await env.DB.prepare(`
       SELECT COUNT(*) AS nombre
       FROM photos_artistes
-      WHERE artiste_id = ?
+      WHERE (artiste_id = ? OR candidature_id = ?)
         AND statut IN ('En attente', 'Approuvée')
-    `).bind(artiste.id).first();
+    `).bind(
+      artiste.id,
+      artiste.candidature_id
+    ).first();
 
     return Response.json(
       {
@@ -226,12 +234,16 @@ export async function onRequestPost({ request, env }) {
       photosPreparees.push({ fichier, extension });
     }
 
+    // Compte les photos liées au profil OU à sa candidature.
     const compteur = await env.DB.prepare(`
       SELECT COUNT(*) AS nombre
       FROM photos_artistes
-      WHERE artiste_id = ?
+      WHERE (artiste_id = ? OR candidature_id = ?)
         AND statut IN ('En attente', 'Approuvée')
-    `).bind(artiste.id).first();
+    `).bind(
+      artiste.id,
+      artiste.candidature_id
+    ).first();
 
     const nombreActuel = Number(compteur?.nombre || 0);
 
@@ -269,6 +281,7 @@ export async function onRequestPost({ request, env }) {
 
       objetsR2.push(cle);
 
+      // Vérification du quota à chaque insertion.
       const insertion = await env.DB.prepare(`
         INSERT INTO photos_artistes (
           candidature_id,
@@ -283,7 +296,7 @@ export async function onRequestPost({ request, env }) {
         WHERE (
           SELECT COUNT(*)
           FROM photos_artistes
-          WHERE artiste_id = ?
+          WHERE (artiste_id = ? OR candidature_id = ?)
             AND statut IN ('En attente', 'Approuvée')
         ) < 50
       `).bind(
@@ -293,7 +306,8 @@ export async function onRequestPost({ request, env }) {
         cle,
         fichier.type,
         fichier.size,
-        artiste.id
+        artiste.id,
+        artiste.candidature_id
       ).run();
 
       if (!insertion.meta || insertion.meta.changes !== 1) {
@@ -374,13 +388,18 @@ export async function onRequestDelete({ request, env }) {
       );
     }
 
+    // Autorise aussi la gestion des anciennes photos liées à la candidature.
     const photo = await env.DB.prepare(`
       SELECT id, cle_r2
       FROM photos_artistes
       WHERE id = ?
-        AND artiste_id = ?
+        AND (artiste_id = ? OR candidature_id = ?)
       LIMIT 1
-    `).bind(id, artiste.id).first();
+    `).bind(
+      id,
+      artiste.id,
+      artiste.candidature_id
+    ).first();
 
     if (!photo) {
       return Response.json(
@@ -401,9 +420,14 @@ export async function onRequestDelete({ request, env }) {
     const suppression = await env.DB.prepare(`
       DELETE FROM photos_artistes
       WHERE id = ?
-        AND artiste_id = ?
+        AND (artiste_id = ? OR candidature_id = ?)
         AND cle_r2 = ?
-    `).bind(id, artiste.id, photo.cle_r2).run();
+    `).bind(
+      id,
+      artiste.id,
+      artiste.candidature_id,
+      photo.cle_r2
+    ).run();
 
     if (!suppression.meta || suppression.meta.changes !== 1) {
       return Response.json(
