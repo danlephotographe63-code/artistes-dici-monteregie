@@ -478,6 +478,53 @@
         padding: 25px;
       }
     }
+
+
+    /* Deux accès pour les artistes */
+    .portes-entree {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 38px;
+    }
+
+    .porte-carte {
+      background: linear-gradient(145deg, #211d15, #111);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      padding: 38px 30px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .porte-carte h3 {
+      color: #d4af37;
+      font-size: 1.45rem;
+      margin: 0 0 18px;
+    }
+
+    .porte-carte p {
+      color: #eee;
+      line-height: 1.7;
+      margin: 0 0 25px;
+    }
+
+    .porte-carte .bouton {
+      display: inline-block;
+      margin-top: 5px;
+    }
+
+    @media (max-width: 650px) {
+      .portes-entree {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .porte-carte {
+        padding: 30px 22px;
+      }
+    }
+
   </style>
 </head>
 
@@ -735,48 +782,41 @@
     </div>
   </section>
 
-  <!-- INSCRIPTION DES ARTISTES -->
+  <!-- ACCÈS ET INSCRIPTION DES ARTISTES -->
   <section class="section appel" id="inscription">
     <div class="section-interieure">
 
-      <h2>Vous êtes artiste? Faites-vous connaître!</h2>
+      <h2>Bienvenue dans notre communauté artistique</h2>
       <div class="ligne-or"></div>
 
       <p class="intro">
-        Vous souhaitez faire découvrir vos créations, promouvoir vos services
-        ou faire connaître vos activités? Votre profil vous offre une vitrine
-        pour présenter votre travail et le faire découvrir au public.
+        Que vous soyez déjà membre ou que vous souhaitiez présenter votre travail,
+        choisissez l'accès qui vous convient.
       </p>
 
-      <div class="engagement">
+      <div class="portes-entree">
 
-        <h2>Votre talent mérite sa place.</h2>
+        <div class="porte-carte">
+          <h3>Déjà membre de notre communauté?</h3>
+          <p>
+            Accédez à votre espace artiste pour consulter et gérer votre profil
+            et vos informations.
+          </p>
+          <a class="bouton" href="connexion-artiste.html">
+            Accéder à mon espace artiste
+          </a>
+        </div>
 
-        <p>
-          Présentez-vous, décrivez vos œuvres, vos services et vos spécialités.
-          Vous pouvez aussi indiquer les endroits où vous exposez, les événements
-          auxquels vous participez, ajouter votre site Web ou vos réseaux sociaux
-          et préciser comment les visiteurs peuvent communiquer avec vous.
-        </p>
-
-        <p style="margin-top: 20px;">
-          <strong>
-            Ajoutez jusqu'à 50 photos pour mettre vos réalisations en valeur.
-          </strong>
-        </p>
-
-        <p style="margin-top: 20px;">
-          Les inscriptions et la présentation des profils sont entièrement
-          gratuites. Chaque demande sera vérifiée avant publication.
-        </p>
-
-        <p style="margin-top: 20px;">
-          <strong>100 % gratuit pour les artistes. Aucun abonnement obligatoire.</strong>
-        </p>
-
-        <a class="bouton" href="inscription.html">
-          Inscrire mon profil d'artiste
-        </a>
+        <div class="porte-carte">
+          <h3>Vous n'êtes pas encore inscrit?</h3>
+          <p>
+            Présentez vos créations, vos services ou vos activités et faites
+            découvrir votre talent au public.
+          </p>
+          <a class="bouton" href="inscription.html">
+            Inscrire mon profil d'artiste
+          </a>
+        </div>
 
       </div>
     </div>
