@@ -230,12 +230,16 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+    // Compte toutes les photos liées au profil ou à sa candidature.
     const compteur = await env.DB.prepare(`
       SELECT COUNT(*) AS nombre
       FROM photos_artistes
-      WHERE artiste_id = ?
+      WHERE (artiste_id = ? OR candidature_id = ?)
         AND statut IN ('En attente', 'Approuvée')
-    `).bind(artiste.id).first();
+    `).bind(
+      artiste.id,
+      artiste.candidature_id
+    ).first();
 
     const nombreActuel = Number(compteur?.nombre || 0);
 
@@ -245,7 +249,7 @@ export async function onRequestPost({ request, env }) {
           erreur:
             `Votre profil contient déjà ${nombreActuel} photo(s) ` +
             `en attente ou approuvée(s). ` +
-            `Vous pouvez ajouter au maximum ${50 - nombreActuel} photo(s). ` +
+            `Vous pouvez ajouter au maximum ${Math.max(0, 50 - nombreActuel)} photo(s). ` +
             `La limite est de 50 photos par profil.`
         },
         { status: 409 }
@@ -293,6 +297,7 @@ export async function onRequestPost({ request, env }) {
 
       objetsR2.push(cle);
 
+      // Revérifie le quota à chaque insertion.
       const resultat = await env.DB.prepare(`
         INSERT INTO photos_artistes (
           candidature_id,
@@ -307,7 +312,7 @@ export async function onRequestPost({ request, env }) {
         WHERE (
           SELECT COUNT(*)
           FROM photos_artistes
-          WHERE artiste_id = ?
+          WHERE (artiste_id = ? OR candidature_id = ?)
             AND statut IN ('En attente', 'Approuvée')
         ) < 50
       `).bind(
@@ -317,7 +322,8 @@ export async function onRequestPost({ request, env }) {
         cle,
         fichier.type,
         fichier.size,
-        artiste.id
+        artiste.id,
+        artiste.candidature_id
       ).run();
 
       if (!resultat.meta || resultat.meta.changes !== 1) {
