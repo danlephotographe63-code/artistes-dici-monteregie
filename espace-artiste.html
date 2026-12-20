@@ -206,6 +206,23 @@
       color: #d5b45c;
       font-weight: bold;
       margin: 12px 0;
+      padding: 15px;
+      background: #111;
+      border: 1px solid #66552e;
+      border-radius: 8px;
+      line-height: 1.7;
+    }
+
+    .compteur .reste {
+      color: #9ddd9d;
+      display: block;
+      margin-top: 5px;
+    }
+
+    .compteur .limite {
+      color: #ff9999;
+      display: block;
+      margin-top: 5px;
     }
 
     footer {
@@ -388,6 +405,40 @@
       zone.className = "message " + type;
     }
 
+    function afficherCompteurPhotos() {
+      const compteur = document.getElementById("compteurPhotos");
+      const bouton = document.getElementById("boutonEnvoyer");
+      const champ = document.getElementById("fichiersPhotos");
+
+      const reste = Math.max(0, limitePhotos - nombrePhotos);
+
+      compteur.replaceChildren();
+
+      const total = document.createElement("span");
+      total.textContent =
+        nombrePhotos + " photo(s) envoyée(s) sur " + limitePhotos + ".";
+
+      compteur.appendChild(total);
+
+      const ligneReste = document.createElement("span");
+
+      if (reste > 0) {
+        ligneReste.className = "reste";
+        ligneReste.textContent =
+          "Il vous reste " + reste + " photo(s) à ajouter.";
+        bouton.disabled = false;
+        champ.disabled = false;
+      } else {
+        ligneReste.className = "limite";
+        ligneReste.textContent =
+          "La limite de 50 photos est atteinte. Vous ne pouvez plus en ajouter.";
+        bouton.disabled = true;
+        champ.disabled = true;
+      }
+
+      compteur.appendChild(ligneReste);
+    }
+
     async function chargerProfil() {
       try {
         const reponse = await fetch("/api/session-artiste", {
@@ -465,10 +516,10 @@
 
         nombrePhotos = Number(resultat.nombreActuel) || 0;
 
-        compteur.textContent =
-          nombrePhotos + " photo(s) sur " + limitePhotos;
+        afficherCompteurPhotos();
 
         liste.replaceChildren();
+        liste.className = "";
 
         if (photos.length === 0) {
           liste.textContent = "Vous n'avez pas encore envoyé de photos.";
@@ -527,6 +578,8 @@
         liste.textContent = erreurPhotos.message;
         liste.className = "message erreur";
         compteur.textContent = "Nombre de photos indisponible.";
+
+        document.getElementById("boutonEnvoyer").disabled = true;
       }
     }
 
@@ -534,6 +587,15 @@
       const champ = document.getElementById("fichiersPhotos");
       const bouton = document.getElementById("boutonEnvoyer");
       const fichiers = Array.from(champ.files || []);
+
+      if (nombrePhotos >= limitePhotos) {
+        afficherMessagePhotos(
+          "La limite de 50 photos est déjà atteinte.",
+          "erreur"
+        );
+        afficherCompteurPhotos();
+        return;
+      }
 
       if (fichiers.length === 0) {
         afficherMessagePhotos(
@@ -553,7 +615,9 @@
 
       if (nombrePhotos + fichiers.length > limitePhotos) {
         afficherMessagePhotos(
-          "Vous dépassez la limite de 50 photos.",
+          "Il vous reste seulement " +
+          (limitePhotos - nombrePhotos) +
+          " photo(s) disponible(s). Réduisez votre sélection.",
           "erreur"
         );
         return;
@@ -594,8 +658,11 @@
 
       } catch (erreurEnvoi) {
         afficherMessagePhotos(erreurEnvoi.message, "erreur");
+        await chargerPhotos();
       } finally {
-        bouton.disabled = false;
+        if (nombrePhotos < limitePhotos) {
+          bouton.disabled = false;
+        }
       }
     }
 
