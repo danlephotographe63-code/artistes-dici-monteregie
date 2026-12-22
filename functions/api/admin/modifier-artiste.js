@@ -157,10 +157,6 @@ export async function onRequestPost({ request, env }) {
    *
    * Autorisation limitée aux quatre liens publics
    * et au consentement explicite.
-   *
-   * Le nom, les photos, la présentation,
-   * la discipline et le statut ne peuvent pas
-   * être modifiés par cette voie.
    */
 
   if ([1, 3].includes(id)) {
@@ -277,7 +273,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   /*
-   * MODIFICATION NORMALE DES AUTRES ARTISTES
+   * MODIFICATION NORMALE DES AUTRES ARTISTES ET GROUPES
    */
 
   const champs = [
@@ -311,15 +307,20 @@ export async function onRequestPost({ request, env }) {
 
   if (!nom) {
     return Response.json(
-      { erreur: "Le nom de l'artiste est obligatoire." },
+      { erreur: "Le nom de l'artiste ou du groupe est obligatoire." },
       { status: 400 }
     );
   }
 
+  // Les sept disciplines autorisées dans le site.
   const disciplines = [
     "photographie",
     "peinture",
-    "numerique"
+    "numerique",
+    "evenements",
+    "sport",
+    "sculpture",
+    "groupes"
   ];
 
   if (!disciplines.includes(donnees.discipline)) {
@@ -420,7 +421,7 @@ export async function onRequestPost({ request, env }) {
 
     if (resultat.meta.changes !== 1) {
       return Response.json(
-        { erreur: "Artiste introuvable ou non modifié." },
+        { erreur: "Profil introuvable ou non modifié." },
         { status: 404 }
       );
     }
