@@ -304,6 +304,7 @@
         <option value="evenements">Événements et spectacles</option>
         <option value="sport">Activités sportives</option>
         <option value="sculpture">Sculpture et artisanat</option>
+        <option value="groupes">Groupes et communautés</option>
       </select>
     </label>
 
@@ -313,11 +314,11 @@
     </label>
 
     <label>
-      Présentation de l'artiste *
+     Présentation de l'artiste ou du groupe *
       <textarea
         name="presentation"
         required
-        placeholder="Présentez-vous et parlez-nous de votre parcours artistique."
+       placeholder="Présentez votre parcours artistique ou votre groupe et ses activités."
       ></textarea>
     </label>
 
@@ -325,10 +326,7 @@
 
       <h2>Vos liens et réseaux sociaux</h2>
 
-      <p>
-        Vous pouvez fournir les liens vers votre site Web,
-        votre page Facebook, votre compte Instagram et votre
-        compte TikTok. Ces quatre champs sont facultatifs.
+      Vous pouvez fournir les liens vers le site Web ou les réseaux sociaux de votre artiste ou de votre groupe. Ces champs sont facultatifs.
       </p>
 
       <label>
@@ -408,7 +406,7 @@
     </label>
 
     <label>
-      Photos de vos œuvres
+     Photos de vos œuvres ou photos du groupe
       <input
         type="file"
         id="photos"
@@ -485,8 +483,10 @@ const resultat = document.getElementById("resultat");
 
 const tailleMaximale = 5 * 1024 * 1024;
 const tailleTotaleMaximale = 50 * 1024 * 1024;
-const nombreMaximal = 10;
 
+function obtenirNombreMaximal() {
+  return formulaire.elements["discipline"].value === "groupes" ? 1 : 10;
+}
 let photosSelectionnees = [];
 
 function formaterTaille(octets) {
@@ -495,9 +495,11 @@ function formaterTaille(octets) {
 
 function verifierPhotos(fichiers) {
 
-  if (fichiers.length > nombreMaximal) {
-    return "Maximum de 10 photos autorisées.";
-  }
+const nombreMaximal = obtenirNombreMaximal();
+
+if (fichiers.length > nombreMaximal) {
+  return "Maximum de " + nombreMaximal + " photo(s) autorisée(s).";
+}
 
   let total = 0;
 
@@ -543,9 +545,11 @@ function actualiserPhotos() {
     0
   );
 
-  compteurPhotos.textContent =
-    nombre + " photo(s) sur 10 sélectionnée(s) — " +
-    formaterTaille(total) + " sur 50 Mo.";
+ const nombreMaximal = obtenirNombreMaximal();
+
+compteurPhotos.textContent =
+  nombre + " photo(s) sur " + nombreMaximal + " sélectionnée(s) — " +
+  formaterTaille(total) + " sur 50 Mo.";
 
   photosSelectionnees.forEach((fichier, index) => {
 
@@ -579,7 +583,9 @@ function actualiserPhotos() {
     listePhotos.appendChild(ligne);
   });
 }
-
+formulaire.elements["discipline"].addEventListener("change", function() {
+  actualiserPhotos();
+});
 champPhotos.addEventListener("change", function() {
 
   const nouvellesPhotos = Array.from(champPhotos.files);
