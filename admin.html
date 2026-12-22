@@ -708,17 +708,22 @@ function ouvrirAjoutPhotos(artiste, bloc) {
   formulaire.className = "formulaire-edition formulaire-ajout-photos";
   formulaire.style.display = "block";
 
-  const titre = document.createElement("h3");
-  titre.textContent = "Ajouter des photos à " + artiste.nom;
+  const estGroupe = artiste.discipline === "groupes";
 
-  const explication = document.createElement("p");
-  explication.textContent =
-    "Sélectionnez les photos à ajouter à la fiche de cet artiste. Elles seront envoyées en attente d'approbation.";
+const titre = document.createElement("h3");
+titre.textContent =
+  (estGroupe ? "Ajouter une photo au groupe " : "Ajouter des photos à ") +
+  artiste.nom;
 
-  const champ = document.createElement("input");
-  champ.type = "file";
-  champ.accept = "image/jpeg,image/png,image/webp";
-  champ.multiple = true;
+const explication = document.createElement("p");
+explication.textContent = estGroupe
+  ? "Sélectionnez une seule photo pour ce groupe. Elle sera envoyée en attente d'approbation."
+  : "Sélectionnez les photos à ajouter à la fiche de cet artiste. Elles seront envoyées en attente d'approbation.";
+
+const champ = document.createElement("input");
+champ.type = "file";
+champ.accept = "image/jpeg,image/png,image/webp";
+champ.multiple = !estGroupe;
 
   const message = document.createElement("p");
   message.className = "photo-statut";
