@@ -626,7 +626,7 @@ async function chargerArtistes() {
           actions.appendChild(
             creerBouton(
               "Créer un lien privé pour les photos",
-              () => creerLienPhoto(artiste.id)
+              () => creerLienPhoto(artiste)
             )
           );
         }
@@ -643,16 +643,24 @@ async function chargerArtistes() {
 
 /* CRÉATION D'UN LIEN PRIVÉ POUR LES PHOTOS */
 
-async function creerLienPhoto(id) {
+async function creerLienPhoto(artiste) {
+  const id = artiste.id;
+  const estGroupe = artiste.discipline === "groupes";
+
   if (!id || PROFILS_PROTEGES.includes(Number(id))) {
     alert("Ce profil ne peut pas recevoir de lien privé.");
     return;
   }
 
+  const messageConfirmation = estGroupe
+    ? "Créer un lien privé permettant à ce groupe d'ajouter sa photo ?\n\n" +
+      "Limite : 1 photo maximum, 5 Mo par photo.\n\n"
+    : "Créer un lien privé permettant à cet artiste d'ajouter des photos ?\n\n" +
+      "Limite : 10 photos maximum par envoi, 5 Mo par photo et 50 Mo au total par envoi.\n\n" +
+      "Un maximum de 50 photos peut être associé au profil. Pour chaque nouvel envoi, vous devrez créer un nouveau lien privé.\n\n";
+
   if (!confirm(
-    "Créer un lien privé permettant à cet artiste d'ajouter des photos ?\n\n" +
-    "Limite : 10 photos maximum par envoi, 5 Mo par photo et 50 Mo au total par envoi.\n\n" +
-    "Un maximum de 50 photos peut être associé au profil. Pour chaque nouvel envoi, vous devrez créer un nouveau lien privé.\n\n" +
+    messageConfirmation +
     "Le lien sera valide pendant 7 jours et utilisable une seule fois."
   )) return;
 
@@ -680,12 +688,17 @@ async function creerLienPhoto(id) {
       window.location.origin
     ).href;
 
-    prompt("Voici le lien privé à transmettre à l'artiste :", lienComplet);
+    prompt(
+      estGroupe
+        ? "Voici le lien privé à transmettre au responsable du groupe :"
+        : "Voici le lien privé à transmettre à l'artiste :",
+      lienComplet
+    );
+
   } catch {
     alert("Erreur de communication avec le serveur lors de la création du lien.");
   }
 }
-
 
 /* CRÉATION DES BOUTONS */
 
