@@ -50,15 +50,16 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // LES SIX DISCIPLINES AUTORISÉES
-    const disciplinesAutorisees = [
-      "photographie",
-      "peinture",
-      "numerique",
-      "evenements",
-      "sport",
-      "sculpture"
-    ];
+   // LES DISCIPLINES AUTORISÉES
+const disciplinesAutorisees = [
+  "photographie",
+  "peinture",
+  "numerique",
+  "evenements",
+  "sport",
+  "sculpture",
+  "groupes"
+];
 
     if (!disciplinesAutorisees.includes(discipline)) {
       return Response.json(
@@ -172,13 +173,14 @@ export async function onRequestPost({ request, env }) {
     const fichiers = formulaire.getAll("photos").filter(
       fichier => fichier instanceof File && fichier.size > 0
     );
+const nombreMaximal = discipline === "groupes" ? 1 : 10;
 
-    if (fichiers.length > 10) {
-      return Response.json(
-        { erreur: "Vous pouvez envoyer un maximum de 10 photos." },
-        { status: 400 }
-      );
-    }
+if (fichiers.length > nombreMaximal) {
+  return Response.json(
+    { erreur: "Vous pouvez envoyer un maximum de " + nombreMaximal + " photo(s)." },
+    { status: 400 }
+  );
+}
 
     // MAXIMUM 50 MO POUR L'ENSEMBLE DES PHOTOS
     const totalPhotos = fichiers.reduce(
