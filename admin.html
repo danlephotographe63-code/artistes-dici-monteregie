@@ -824,19 +824,20 @@ function afficherEdition(artiste, bloc) {
     if (type === "select" && cle === "discipline") {
       champ = document.createElement("select");
 
-      [
-        ["photographie", "Photographie"],
-        ["peinture", "Peinture et dessin"],
-        ["numerique", "Arts numériques"],
-        ["evenements", "Événements et spectacles"],
-        ["sport", "Activités sportives"],
-        ["sculpture", "Sculpture et artisanat"]
-      ].forEach(([v, t]) => {
-        const option = document.createElement("option");
-        option.value = v;
-        option.textContent = t;
-        champ.appendChild(option);
-      });
+     [
+  ["photographie", "Photographie"],
+  ["peinture", "Peinture et dessin"],
+  ["numerique", "Arts numériques"],
+  ["evenements", "Événements et spectacles"],
+  ["sport", "Activités sportives"],
+  ["sculpture", "Sculpture et artisanat"],
+  ["groupes", "Groupes et communautés"]
+].forEach(([v, t]) => {
+  const option = document.createElement("option");
+  option.value = v;
+  option.textContent = t;
+  champ.appendChild(option);
+});
 
     } else if (type === "textarea") {
       champ = document.createElement("textarea");
