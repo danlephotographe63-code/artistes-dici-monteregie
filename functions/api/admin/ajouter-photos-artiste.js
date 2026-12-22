@@ -105,7 +105,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const artiste = await env.DB.prepare(`
-      SELECT id, candidature_id
+      SELECT id, candidature_id, discipline
       FROM artistes
       WHERE id = ?
       LIMIT 1
@@ -118,13 +118,21 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
+    const estGroupe = artiste.discipline === "groupes";
+    const limiteProfil = estGroupe ? 1 : 50;
+    const limiteEnvoi = estGroupe ? 1 : 10;
+
     const fichiers = formulaire.getAll("photos").filter(
       fichier => fichier instanceof File && fichier.size > 0
     );
 
-    if (fichiers.length < 1 || fichiers.length > 10) {
+    if (fichiers.length < 1 || fichiers.length > limiteEnvoi) {
       return Response.json(
-        { erreur: "Sélectionnez entre 1 et 10 photos." },
+        {
+          erreur: estGroupe
+            ? "Un groupe peut recevoir une seule photo au maximum."
+            : "Sélectionnez entre 1 et 10 photos."
+        },
         { status: 400 }
       );
     }
@@ -169,9 +177,15 @@ export async function onRequestPost({ request, env }) {
       WHERE artiste_id = ?
     `).bind(artiste.id).first();
 
-    if (Number(compte?.total || 0) + fichiers.length > 50) {
+    const photosExistantes = Number(compte?.total || 0);
+
+    if (photosExistantes + fichiers.length > limiteProfil) {
       return Response.json(
-        { erreur: "Cette fiche ne peut pas dépasser 50 photos au total." },
+        {
+          erreur: estGroupe
+            ? "Ce groupe possède déjà sa photo. Une seule photo est autorisée."
+            : "Cette fiche ne peut pas dépasser 50 photos au total."
+        },
         { status: 400 }
       );
     }
