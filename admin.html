@@ -323,14 +323,15 @@ async function chargerCandidatures() {
         item.artiste_id &&
         item.statut_profil === "Masqué"
       ) {
-        actions.appendChild(
-          creerBouton(
-            "Publier cet artiste",
-            () => publierArtiste(item.id),
-            "vert"
-          )
-        );
-      }
+       actions.appendChild(
+  creerBouton(
+    item.discipline === "groupes"
+      ? "Publier ce groupe"
+      : "Publier cet artiste",
+    () => publierArtiste(item.id),
+    "vert"
+  )
+);
 
       if (!profilProtege && item.statut === "Refusée" && !item.artiste_id) {
         actions.appendChild(
