@@ -435,9 +435,19 @@
         }
 
         const artiste = await reponse.json();
+const estGroupe = artiste.discipline === "groupes";
 
-        document.getElementById("nom").textContent =
-          artiste.nom || "Artiste";
+document.querySelector(".presentation h2").textContent =
+  estGroupe ? "Présentation du groupe" : "Présentation de l'artiste";
+
+document.querySelector(".description h2").textContent =
+  estGroupe ? "À propos du groupe" : "Mes œuvres et ma démarche artistique";
+
+document.querySelector(".coordonnees h2").textContent =
+  estGroupe ? "Découvrir et contacter le groupe" : "Découvrir et contacter l'artiste";
+
+document.getElementById("nom").textContent =
+  artiste.nom || "Artiste";
 
         document.getElementById("discipline").textContent =
           artiste.discipline || "Artiste";
