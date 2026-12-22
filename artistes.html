@@ -429,7 +429,13 @@
           Sculpture, céramique, travail du bois et créations artisanales.
         </p>
       </button>
-
+<button type="button" class="discipline"
+        data-filtre="groupesetcommunautes">
+  <h3>Groupes et communautés</h3>
+  <p>
+    Découvrez les groupes, associations et communautés de notre région.
+  </p>
+</button>
     </div>
 
   </section>
@@ -528,20 +534,23 @@ document.addEventListener("DOMContentLoaded", async function () {
     ) {
       return "sculptureetartisanat";
     }
-
+if (valeur.includes("groupe")) {
+  return "groupesetcommunautes";
+}
     return "";
   }
 
   // LES SIX CATÉGORIES AUTORISÉES
 
-  const disciplinesValides = [
-    "photographie",
-    "peintureetdessin",
-    "artsnumeriques",
-    "evenementsetspectacles",
-    "activitessportives",
-    "sculptureetartisanat"
-  ];
+ const disciplinesValides = [
+  "photographie",
+  "peintureetdessin",
+  "artsnumeriques",
+  "evenementsetspectacles",
+  "activitessportives",
+  "sculptureetartisanat",
+  "groupesetcommunautes"
+];
 
   // AFFICHER TOUS LES ARTISTES
 
