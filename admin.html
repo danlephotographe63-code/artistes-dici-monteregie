@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr-CA">
 <head>
@@ -323,15 +324,16 @@ async function chargerCandidatures() {
         item.artiste_id &&
         item.statut_profil === "Masqué"
       ) {
-       actions.appendChild(
-  creerBouton(
-    item.discipline === "groupes"
-      ? "Publier ce groupe"
-      : "Publier cet artiste",
-    () => publierArtiste(item.id),
-    "vert"
-  )
-);
+        actions.appendChild(
+          creerBouton(
+            item.discipline === "groupes"
+              ? "Publier ce groupe"
+              : "Publier cet artiste",
+            () => publierArtiste(item.id),
+            "vert"
+          )
+        );
+      }
 
       if (!profilProtege && item.statut === "Refusée" && !item.artiste_id) {
         actions.appendChild(
@@ -496,8 +498,7 @@ async function modererPhoto(id, statut) {
   const action = statut === "Approuvée" ? "approuver" : "refuser";
 
   if (!confirm("Voulez-vous vraiment " + action + " cette photo ?")) return;
-
-  try {
+try {
     const response = await fetch("/api/admin/moderer-photo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -711,7 +712,8 @@ function creerBouton(texte, action, classe = "") {
   bouton.onclick = action;
   return bouton;
 }
- /* AJOUT DE PHOTOS DIRECTEMENT PAR L'ADMINISTRATEUR */
+
+/* AJOUT DE PHOTOS DIRECTEMENT PAR L'ADMINISTRATEUR */
 
 function ouvrirAjoutPhotos(artiste, bloc) {
   const ancien = bloc.querySelector(".formulaire-ajout-photos");
@@ -723,20 +725,20 @@ function ouvrirAjoutPhotos(artiste, bloc) {
 
   const estGroupe = artiste.discipline === "groupes";
 
-const titre = document.createElement("h3");
-titre.textContent =
-  (estGroupe ? "Ajouter une photo au groupe " : "Ajouter des photos à ") +
-  artiste.nom;
+  const titre = document.createElement("h3");
+  titre.textContent =
+    (estGroupe ? "Ajouter une photo au groupe " : "Ajouter des photos à ") +
+    artiste.nom;
 
-const explication = document.createElement("p");
-explication.textContent = estGroupe
-  ? "Sélectionnez une seule photo pour ce groupe. Elle sera envoyée en attente d'approbation."
-  : "Sélectionnez les photos à ajouter à la fiche de cet artiste. Elles seront envoyées en attente d'approbation.";
+  const explication = document.createElement("p");
+  explication.textContent = estGroupe
+    ? "Sélectionnez une seule photo pour ce groupe. Elle sera envoyée en attente d'approbation."
+    : "Sélectionnez les photos à ajouter à la fiche de cet artiste. Elles seront envoyées en attente d'approbation.";
 
-const champ = document.createElement("input");
-champ.type = "file";
-champ.accept = "image/jpeg,image/png,image/webp";
-champ.multiple = !estGroupe;
+  const champ = document.createElement("input");
+  champ.type = "file";
+  champ.accept = "image/jpeg,image/png,image/webp";
+  champ.multiple = !estGroupe;
 
   const message = document.createElement("p");
   message.className = "photo-statut";
@@ -843,20 +845,20 @@ function afficherEdition(artiste, bloc) {
     if (type === "select" && cle === "discipline") {
       champ = document.createElement("select");
 
-     [
-  ["photographie", "Photographie"],
-  ["peinture", "Peinture et dessin"],
-  ["numerique", "Arts numériques"],
-  ["evenements", "Événements et spectacles"],
-  ["sport", "Activités sportives"],
-  ["sculpture", "Sculpture et artisanat"],
-  ["groupes", "Groupes et communautés"]
-].forEach(([v, t]) => {
-  const option = document.createElement("option");
-  option.value = v;
-  option.textContent = t;
-  champ.appendChild(option);
-});
+      [
+        ["photographie", "Photographie"],
+        ["peinture", "Peinture et dessin"],
+        ["numerique", "Arts numériques"],
+        ["evenements", "Événements et spectacles"],
+        ["sport", "Activités sportives"],
+        ["sculpture", "Sculpture et artisanat"],
+        ["groupes", "Groupes et communautés"]
+      ].forEach(([v, t]) => {
+        const option = document.createElement("option");
+        option.value = v;
+        option.textContent = t;
+        champ.appendChild(option);
+      });
 
     } else if (type === "textarea") {
       champ = document.createElement("textarea");
@@ -919,6 +921,7 @@ function afficherEdition(artiste, bloc) {
         donnees[cle] = cle === "liens_publics_autorises"
           ? controles[cle].checked
           : controles[cle].value;
+
       });
 
       if (!confirm("Enregistrer les modifications de ce profil ?")) return;
@@ -1221,4 +1224,4 @@ async function deconnecter() {
 }
 </script>
 </body>
-</html> 
+</html>
